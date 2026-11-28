@@ -14,14 +14,31 @@ const types = {
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
   webp: "image/webp",
 };
 const files = new Map();
 const assetDirectory = new URL("./assets/", import.meta.url);
 const assets = await readdir(assetDirectory, { withFileTypes: true });
-const publicFiles = ["index.html", "style.css", "app.js", "access.js", "lessons.js"];
+const publicFiles = [
+  "index.html", "style.css", "app.js", "access.js", "lessons.js", "timo.js",
+];
 for (const asset of assets) {
   if (asset.isFile() && /^[a-z0-9-]+\.webp$/.test(asset.name)) publicFiles.push(`assets/${asset.name}`);
+}
+const timoRoot = new URL("./timo-data/", import.meta.url);
+const timoData = await readdir(timoRoot, { withFileTypes: true }).catch((error) => {
+  if (error.code === "ENOENT") return [];
+  throw error;
+});
+for (const entry of timoData) {
+  if (entry.isFile() && entry.name === "exams.json") publicFiles.push("timo-data/exams.json");
+  if (!entry.isDirectory() || !/^(?:[1-9]|1[0-4])$/.test(entry.name)) continue;
+  for (const image of await readdir(new URL(`${entry.name}/`, timoRoot), { withFileTypes: true })) {
+    if (image.isFile() && /^(?:\d+(?:-continued)?|answer-key)\.webp$/.test(image.name)) {
+      publicFiles.push(`timo-data/${entry.name}/${image.name}`);
+    }
+  }
 }
 for (const name of publicFiles) {
   let body = await readFile(new URL(name, import.meta.url));

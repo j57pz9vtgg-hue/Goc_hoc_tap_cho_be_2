@@ -28,8 +28,10 @@ let carouselKey = "subjects";
 function route(event) {
   const [subjectId, gradeId] = location.hash.slice(1).split("/");
   const subject = subjects.find((item) => item.id === subjectId);
-  const grade = grades.findIndex((number) => gradeId === `lop-${number}`);
+  const subjectGrades = subject?.grades ?? grades;
+  const grade = subjectGrades.findIndex((number) => gradeId === `lop-${number}`);
   if (dialog.open) dialog.close();
+  if (timoExam.open) timoExam.close();
   currentSubject = subject;
   currentGrade = grade;
   if (subject) selected.set("subjects", subjects.indexOf(subject));
@@ -37,11 +39,14 @@ function route(event) {
 
   const showMap = Boolean(subject && grade >= 0);
   galaxy.hidden = showMap;
-  map.hidden = !showMap;
-  if (showMap) renderMap(subject, grade);
+  const showTimo = showMap && subject.id === "timo";
+  document.querySelector(".timo").hidden = !showTimo;
+  map.hidden = !showMap || showTimo;
+  if (showTimo) renderTimo();
+  else if (showMap) renderMap(subject, grade);
   else renderGalaxy(subject);
   if (event) {
-    const target = showMap ? mapTitle : subject ? heading : activeCards[selected.get("subjects")];
+    const target = showTimo ? document.querySelector("#timo-title") : showMap ? mapTitle : subject ? heading : activeCards[selected.get("subjects")];
     target.focus({ preventScroll: true });
   }
   window.scrollTo(0, 0);
@@ -49,7 +54,7 @@ function route(event) {
 
 function renderGalaxy(subject) {
   const items = subject
-    ? grades.map((number, index) => ({
+    ? (subject.grades ?? grades).map((number, index) => ({
         title: `Lớp ${number}`, art: moons[index % moons.length], theme: "moon", subtitle: "",
         href: `#${subject.id}/lop-${number}`,
       }))
@@ -58,7 +63,7 @@ function renderGalaxy(subject) {
   carouselKey = subject?.id ?? "subjects";
   galaxyBack.hidden = !subject;
   heading.hidden = !subject;
-  gradePicker.hidden = !subject;
+  gradePicker.hidden = !subject || items.length === 1;
   heading.textContent = subject?.title ?? "";
   activeCards = items.map((item) => {
     const link = document.createElement("a");
@@ -86,6 +91,7 @@ function renderGalaxy(subject) {
     return link;
   });
   planets.replaceChildren(...activeCards);
+  for (const arrow of galaxy.querySelectorAll(".arrow")) arrow.hidden = items.length === 1;
   showSelection(selected.get(carouselKey) ?? 0);
 }
 

@@ -29,3 +29,9 @@ Tên môn, lớp và câu hỏi nằm trong `lessons.js`. Mỗi câu gồm đề
 ## Mã mở trang trên GitHub Pages
 
 Màn hình nhập mã trên GitHub Pages chỉ là khóa giao diện. Mã kiểm tra nằm trong `access.js`, tệp được trình duyệt tải công khai. Dùng máy chủ riêng tư ở trên nếu cần bảo vệ nội dung.
+
+## Toán Timo lớp 2
+
+Mở **Toán Timo → Lớp 2**, rồi chọn một trong 14 thử thách. Mỗi bộ đề có 25 câu. Vòng loại dùng lựa chọn A–D trong 60 phút và Vòng quốc gia dùng ô điền đáp án trong 90 phút. Các câu hình vẽ hoặc biểu thức phức tạp cần đối chiếu thủ công sau khi nộp.
+
+Dữ liệu nội bộ được đặt trong thư mục `timo-data/` cạnh `index.html`. Thư mục này được Git bỏ qua. Đặt dữ liệu cạnh máy chủ riêng tư rồi chạy lại máy chủ để sử dụng đầy đủ 14 bộ đề trên web, không cần chọn PDF.

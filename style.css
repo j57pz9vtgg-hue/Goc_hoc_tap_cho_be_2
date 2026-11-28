@@ -548,3 +548,131 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .access-form input:focus-visible { outline: 3px solid #fff195; outline-offset: 3px; }
 .access-form button { background: #7544b0; color: white; font-weight: 800; }
 .access-error { min-height: 1.4em; margin: 0; color: #ffcedd; }
+
+.timo {
+  min-height: 100svh;
+  padding: clamp(16px, 4vw, 44px) max(4vw, calc((100vw - 1000px) / 2));
+  background: radial-gradient(ellipse at 80% 20%, #603b93, transparent 65%), #25194d;
+}
+.timo h1 { margin: .75em 0 .55em; font-size: clamp(26px, 5vw, 48px); }
+.timo-status { min-height: 1.5em; }
+.timo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.timo-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 9px;
+  text-align: left;
+  border: 1px solid #dcb4fa;
+  border-radius: 12px;
+  background: #4d327f;
+}
+.timo-card:hover:not(:disabled) { background: #6a459f; }
+.timo-card:disabled { opacity: .65; cursor: default; }
+.timo-card span { font-size: 13px; }
+.timo-exam {
+  width: min(97vw, 1280px);
+  max-height: 96dvh;
+  padding: clamp(12px, 3vw, 25px);
+  border: 2px solid #ad82df;
+  border-radius: 18px;
+  color: #fff;
+  background: radial-gradient(ellipse at 80% 20%, #71418f, transparent 65%), #342153;
+}
+.timo-exam::backdrop { background: #18102be8; }
+.timo-exam-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 3vw, 25px);
+  margin-bottom: 16px;
+}
+.timo-meter h2 { margin: 0 0 5px; font-size: clamp(16px, 2.4vw, 25px); }
+.timo-meter progress { display: block; width: 100%; height: 13px; accent-color: #f3ad49; }
+.timo-count { font-size: 13px; font-weight: 650; }
+.timo-time {
+  display: grid;
+  justify-items: center;
+  min-width: 98px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #2b183f;
+  font-size: 12px;
+}
+.timo-time strong { color: #ffe5a6; font-size: 24px; font-variant-numeric: tabular-nums; }
+.timo-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 225px); gap: 16px; }
+.timo-sheet {
+  padding: clamp(10px, 3vw, 24px);
+  border: 4px solid #39214c;
+  border-radius: 17px;
+  background: #fffafa;
+  color: #261d37;
+}
+.timo-sheet h3 { margin: 0 0 12px; color: #653780; }
+.timo-question { display: grid; gap: 6px; }
+.timo-question img { display: block; width: 100%; height: auto; border: 1px solid #eadcf5; border-radius: 8px; }
+.timo-answer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.timo-answer button {
+  min-width: 52px;
+  min-height: 44px;
+  border: 1px solid #9c70c5;
+  border-radius: 9px;
+  background: #f5edff;
+  color: #33204c;
+  font-weight: 850;
+}
+.timo-answer button[aria-pressed="true"] { background: #69428d; color: #fff; }
+.timo-answer label { display: grid; gap: 6px; width: min(100%, 420px); font-weight: 750; }
+.timo-answer input {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid #9c70c5;
+  border-radius: 8px;
+  background: #fff;
+  color: #261d37;
+  font: inherit;
+}
+.timo-sheet :is(button, input):focus-visible { outline: 3px solid #70449e; outline-offset: 3px; }
+.timo-feedback { margin: 10px 0 0; font-weight: 750; }
+.timo-feedback:empty { display: none; }
+.timo-pager { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.timo-pager button, .timo-close, .timo-submit {
+  min-height: 42px;
+  padding: 6px 11px;
+  border: 1px solid #cda9f3;
+  border-radius: 8px;
+  background: #654295;
+  color: #fff;
+  font-weight: 750;
+}
+.timo-exam button:disabled { opacity: .65; cursor: default; }
+.timo-sidebar {
+  align-self: start;
+  padding: 12px;
+  border: 1px solid #b786de;
+  border-radius: 12px;
+  background: #382454;
+}
+.timo-sidebar h3 { margin: 0 0 10px; }
+.timo-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+.timo-fields button {
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid #bea0d8;
+  border-radius: 7px;
+  background: #4d326c;
+}
+.timo-fields .answered { background: #4d6079; }
+.timo-fields [aria-current="step"] { outline: 2px solid #ffd682; }
+.timo-fields [data-result="correct"] { background: #216044; }
+.timo-fields [data-result="incorrect"] { background: #83334e; }
+.timo-fields [data-result="review"] { background: #74541a; }
+.timo-key { color: #ffe69b; }
+.timo-key summary { cursor: pointer; }
+.timo-key img { display: block; width: 100%; margin-top: 8px; background: #fff; }
+.timo-result:empty { display: none; }
+@media (max-width: 640px) {
+  .timo-workspace { grid-template-columns: 1fr; }
+  .timo-exam-bar { grid-template-columns: 1fr auto; }
+  .timo-meter { grid-column: 1 / -1; grid-row: 2; }
+}
