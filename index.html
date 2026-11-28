@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211b67">
   <title>Góc học tập cho bé</title>
-  <link rel="stylesheet" href="./style.css?v=timo-map-2">
+  <link rel="stylesheet" href="./style.css?v=adventure-1">
   <script src="./lessons.js?v=timo-4" defer></script>
-  <script src="./timo.js?v=timo-map-2" defer></script>
-  <script src="./app.js?v=timo-3" defer></script>
+  <script src="./timo.js?v=adventure-1" defer></script>
+  <script src="./app.js?v=adventure-1" defer></script>
   <script src="./access.js" defer></script>
 </head>
 <body>
@@ -66,13 +66,14 @@
         <progress max="25" value="0" aria-label="Số câu đã trả lời"></progress>
         <span class="timo-count"></span>
       </div>
-      <div class="timo-time"><span>Thời gian còn lại</span><strong></strong></div>
+      <div class="challenge-clock timo-time"><span>Thời gian còn lại</span><strong></strong></div>
     </header>
     <div class="timo-workspace">
       <article class="timo-sheet" aria-labelledby="timo-question-title">
         <h3 id="timo-question-title" tabindex="-1"></h3>
         <div class="timo-question"></div>
         <div class="timo-answer"></div>
+        <button class="timo-check" type="button" hidden>Kiểm tra câu này</button>
         <p class="timo-feedback" role="status"></p>
         <nav class="timo-pager" aria-label="Chuyển câu">
           <button class="timo-prev" type="button">← Câu trước</button>
@@ -87,6 +88,7 @@
         <details class="timo-key" hidden><summary>Đối chiếu đáp án</summary><img alt="Bảng đáp án của đề này" loading="lazy"></details>
       </aside>
     </div>
+    <div class="challenge-countdown" role="status" aria-atomic="true" hidden></div>
   </dialog>
   <dialog class="exercise" aria-labelledby="exercise-title">
     <header class="exercise-heading">
@@ -95,6 +97,7 @@
     </header>
     <div class="exercise-frame">
       <img class="exercise-planet" alt="">
+      <p class="exercise-plaque"></p>
       <form method="dialog"><button class="close" aria-label="Đóng thử thách">×</button></form>
       <div class="mode-screen">
         <fieldset class="modes">
@@ -111,7 +114,15 @@
           <button class="exercise-action start-exercise" type="button">Bắt đầu</button>
         </div>
       </div>
+      <div class="exercise-play-bar" hidden>
+        <div>
+          <progress max="1" value="0" aria-label="Số câu đã trả lời"></progress>
+          <span class="exercise-count">0/1 câu đã trả lời</span>
+        </div>
+        <div class="challenge-clock"><span>Thời gian còn lại</span><strong></strong></div>
+      </div>
       <div class="exercise-panel question-screen" hidden>
+        <h3 tabindex="-1">Câu 1 / 1</h3>
         <p class="question"></p>
         <div class="answers"></div>
         <p class="feedback" role="status"></p>
@@ -119,6 +130,7 @@
         <button class="exercise-action finish-exercise" type="button" hidden>Về bản đồ</button>
       </div>
     </div>
+    <div class="challenge-countdown" role="status" aria-atomic="true" hidden></div>
   </dialog>
 </body>
 </html>

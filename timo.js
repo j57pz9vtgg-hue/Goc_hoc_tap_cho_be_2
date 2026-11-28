@@ -12,13 +12,14 @@ const timoKey = timoExam.querySelector(".timo-key");
 const timoSubmit = timoExam.querySelector(".timo-submit");
 const timoPrev = timoExam.querySelector(".timo-prev");
 const timoNext = timoExam.querySelector(".timo-next");
-const timoTimer = timoExam.querySelector(".timo-time strong");
+const timoCheck = timoExam.querySelector(".timo-check");
+const timoWorkspace = timoExam.querySelector(".timo-workspace");
 const timoProgress = timoExam.querySelector("progress");
 const timoCount = timoExam.querySelector(".timo-count");
 
 let timoPapers;
 let timoAttempt;
-let timoClock;
+let stopTimoClock;
 
 async function renderTimo() {
   const rounds = timo.querySelector(".timo-rounds");
@@ -29,22 +30,14 @@ async function renderTimo() {
       heading.textContent = title;
       const cards = document.createElement("div");
       cards.innerHTML = `<svg class="trail-line" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M770 -30 Q840 80 720 100 C580 126 300 53 280 145 S335 345 425 365 S770 340 745 430 S350 560 285 635 S720 640 715 710 Q710 810 480 900 T510 1040"/>
+        <path d="M770 -30 Q840 90 720 120 C580 145 300 53 280 145 S335 345 425 365 S770 340 745 430 S350 560 285 635 S720 640 715 710 Q710 810 480 900 T510 1040"/>
       </svg>`;
       cards.className = "timo-cards";
       for (let number = 1; number <= 7; number++) {
         const index = roundIndex * 7 + number - 1;
-        const button = document.createElement("button");
-        button.type = "button";
+        const button = createCheckpoint(index, timoCompletionKey(index), () => openTimoChallenge(index));
         button.disabled = true;
-        button.className = "checkpoint timo-card";
-        button.dataset.index = String(index);
-        const challengeNumber = index + 1;
-        button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
-          <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${challengeNumber}</span>
-          <span class="checkpoint-label">Thử thách ${challengeNumber}</span>`;
-        if (isCompleted(timoCompletionKey(index))) markCheckpoint(button);
-        button.addEventListener("click", () => openTimoExam(index));
+        button.classList.add("timo-card");
         cards.append(button);
       }
       section.append(heading, cards);
@@ -73,16 +66,32 @@ function timoCompletionKey(index) {
 }
 
 timoRandom.addEventListener("click", () => {
-  openTimoExam(Math.floor(Math.random() * timoPapers.length));
+  openTimoChallenge(Math.floor(Math.random() * timoPapers.length));
 });
 
-function openTimoExam(index) {
-  clearInterval(timoClock);
+function openTimoChallenge(index) {
+  const subject = subjects.find((item) => item.id === "timo");
   const qualifying = index < 7;
+  const plaque = `${qualifying ? "Vòng loại" : "Vòng quốc gia"} · Đề ${index % 7 + 1}`;
   const minutes = qualifying ? 60 : 90;
+  showChallengeMode(subject, 2, index, {
+    plaque,
+    topic: qualifying ? "25 câu trắc nghiệm" : "25 câu điền đáp án",
+    exam: `Thời gian làm bài: ${minutes} phút. Kết quả hiện sau khi nộp bài.`,
+    practice: "Không giới hạn thời gian. Bạn có thể kiểm tra từng câu trước khi nộp bài.",
+    start: (mode) => {
+      dialog.close();
+      openTimoExam(index, mode, minutes);
+    },
+  });
+}
+
+function openTimoExam(index, mode, minutes) {
+  stopTimoClock?.();
+  const qualifying = index < 7;
   timoAttempt = {
-    index, qualifying, questions: timoPapers[index], answers: Array(25).fill(""),
-    active: 0, deadline: Date.now() + minutes * 60_000, submitted: false,
+    index, qualifying, mode, questions: timoPapers[index], answers: Array(25).fill(""),
+    active: 0, submitted: false,
   };
   timoTitle.textContent = `Thử thách ${index + 1} · ${qualifying ? "Vòng loại" : "Vòng quốc gia"} · Đề ${index % 7 + 1}`;
   timoResult.textContent = "";
@@ -101,8 +110,10 @@ function openTimoExam(index) {
   timoExam.showModal();
   showTimoQuestion(0);
   timoTitle.focus();
-  updateTimoClock();
-  timoClock = setInterval(updateTimoClock, 250);
+  stopTimoClock = startChallengeClock(
+    timoExam, timoWorkspace, mode === "exam" ? minutes * 60 : null,
+    () => submitTimoExam(true), timoQuestionTitle
+  );
 }
 
 function normalizeTimo(value) {
@@ -112,6 +123,7 @@ function normalizeTimo(value) {
 function updateTimoProgress() {
   const count = timoAttempt.answers.filter((answer) => answer.trim()).length;
   timoProgress.value = count;
+  timoCheck.disabled = !timoAttempt.answers[timoAttempt.active].trim();
   timoCount.textContent = `${count}/25 câu đã trả lời`;
   for (const [index, button] of [...timoFields.children].entries()) {
     button.classList.toggle("answered", Boolean(timoAttempt.answers[index].trim()));
@@ -140,6 +152,7 @@ function showTimoQuestion(position, focus = false) {
       button.disabled = timoAttempt.submitted;
       button.addEventListener("click", () => {
         timoAttempt.answers[position] = letter;
+        timoFeedback.textContent = "";
         for (const option of timoAnswer.children) {
           option.setAttribute("aria-pressed", String(option === button));
         }
@@ -158,11 +171,13 @@ function showTimoQuestion(position, focus = false) {
     input.readOnly = timoAttempt.submitted;
     input.addEventListener("input", () => {
       timoAttempt.answers[position] = input.value;
+      timoFeedback.textContent = "";
       updateTimoProgress();
     });
     label.append(input);
     timoAnswer.replaceChildren(label);
   }
+  timoCheck.hidden = timoAttempt.mode !== "practice" || timoAttempt.submitted;
   timoFeedback.textContent = getTimoFeedback(question, selected);
   timoPrev.disabled = position === 0;
   timoNext.disabled = position === 24;
@@ -180,10 +195,12 @@ function getTimoFeedback(question, selected) {
 
 function submitTimoExam(timedOut = false) {
   if (timoAttempt.submitted) return;
-  clearInterval(timoClock);
+  stopTimoClock?.();
   timoAttempt.submitted = true;
-  saveCompletion(timoCompletionKey(timoAttempt.index));
-  markCheckpoint(timo.querySelector(`.timo-card[data-index="${timoAttempt.index}"]`));
+  if (!timedOut || timoAttempt.answers.some((answer) => answer.trim())) {
+    saveCompletion(timoCompletionKey(timoAttempt.index));
+    markCheckpoint(timo.querySelector(`.timo-card[data-index="${timoAttempt.index}"]`));
+  }
   timoSubmit.disabled = true;
   let correct = 0;
   let marked = 0;
@@ -207,15 +224,21 @@ function submitTimoExam(timedOut = false) {
   showTimoQuestion(timoAttempt.active);
 }
 
-function updateTimoClock() {
-  const seconds = Math.max(0, Math.ceil((timoAttempt.deadline - Date.now()) / 1000));
-  timoTimer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  if (!seconds) submitTimoExam(true);
-}
+timoCheck.addEventListener("click", () => {
+  const { active, questions, answers } = timoAttempt;
+  const { answer } = questions[active];
+  if (answer === null) {
+    timoFeedback.textContent = "Câu này cần đối chiếu đáp án sau khi nộp bài.";
+    return;
+  }
+  timoFeedback.textContent = normalizeTimo(answers[active]) === normalizeTimo(answer)
+    ? "Đúng!"
+    : "Chưa đúng. Bạn có thể thử lại.";
+});
 
 timoPrev.addEventListener("click", () => showTimoQuestion(timoAttempt.active - 1, true));
 timoNext.addEventListener("click", () => showTimoQuestion(timoAttempt.active + 1, true));
 timoSubmit.addEventListener("click", () => submitTimoExam());
 timoExam.addEventListener("close", () => {
-  if (!timoExam.open) clearInterval(timoClock);
+  if (!timoExam.open) stopTimoClock?.();
 });

@@ -24,7 +24,7 @@ Tên môn, lớp và câu hỏi nằm trong `lessons.js`. Mỗi câu gồm đề
 
 ## Chế độ làm bài
 
-**Thi thử** chấm điểm sau khi nộp đáp án. **Luyện tập** phản hồi ngay và cho phép thử lại. Mỗi thử thách hiện có một câu hỏi mẫu.
+**Thi thử** chấm điểm sau khi nộp đáp án hoặc khi hết giờ. **Luyện tập** cho phép kiểm tra đáp án và thử lại. Sau khi bấm **Bắt đầu**, đồng hồ chạy sau ba giây chuẩn bị. Các thử thách mẫu có một câu và thời lượng thi thử là một phút.
 
 ## Mã mở trang trên GitHub Pages
 

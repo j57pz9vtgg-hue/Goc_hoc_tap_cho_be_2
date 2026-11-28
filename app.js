@@ -154,29 +154,38 @@ function renderMap(subject, grade) {
   mapTitle.textContent = `Lớp ${grades[grade]}`;
   mapSubtitle.textContent = subject.title;
   mapBack.href = `#${subject.id}`;
-  checkpoints.replaceChildren(...lessons[subject.id][grade].map((_, index) => {
-    const number = index + 1;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "checkpoint";
-    button.dataset.index = String(index);
-    button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
-      <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${number}</span>
-      <span class="checkpoint-label">Thử thách ${number}</span>`;
-    if (isCompleted(completionKey(subject, grade, index))) markCheckpoint(button);
-    button.addEventListener("click", () => openExercise(subject, grade, index));
-    return button;
-  }));
+  checkpoints.replaceChildren(...lessons[subject.id][grade].map((_, index) =>
+    createCheckpoint(index, completionKey(subject, grade, index), () => openExercise(subject, grade, index))
+  ));
+}
+
+function createCheckpoint(index, key, open) {
+  const number = index + 1;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "checkpoint";
+  button.dataset.index = String(index);
+  button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
+    <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${number}</span>
+    <span class="checkpoint-label">Thử thách ${number}</span>`;
+  if (isCompleted(key)) markCheckpoint(button);
+  button.addEventListener("click", open);
+  return button;
 }
 
 function markCheckpoint(button) {
   const number = Number(button.dataset.index) + 1;
+  button.classList.add("is-complete");
   button.querySelector(".completion").hidden = false;
   button.setAttribute("aria-label", `Thử thách ${number}, đã hoàn thành`);
 }
 
 const modeScreen = dialog.querySelector(".mode-screen");
 const questionScreen = dialog.querySelector(".question-screen");
+const playBar = dialog.querySelector(".exercise-play-bar");
+const exerciseProgress = playBar.querySelector("progress");
+const exerciseCount = playBar.querySelector(".exercise-count");
+const regularExamSeconds = 60;
 const submitExercise = dialog.querySelector(".submit-exercise");
 const finishExercise = dialog.querySelector(".finish-exercise");
 const topics = {
@@ -187,50 +196,109 @@ const topics = {
 };
 let challenge;
 let attempt;
+let modeOptions;
+let stopRegularClock;
 
 function exerciseMode() {
   return dialog.querySelector('input[name="mode"]:checked').value;
 }
 
 function updateMode() {
-  const exam = exerciseMode() === "exam";
-  dialog.querySelector(".mode-details").textContent = exam
-    ? "1 câu hỏi · 1 điểm. Chọn một đáp án rồi nộp bài để xem kết quả."
-    : "1 câu hỏi. Bạn sẽ biết ngay kết quả và có thể thử lại.";
+  dialog.querySelector(".mode-details").textContent = modeOptions[exerciseMode()];
 }
 
-function openExercise(subject, grade, index) {
-  challenge = { subject, grade, index };
-  attempt = null;
+function showChallengeMode(subject, grade, index, options) {
+  modeOptions = options;
   dialog.dataset.subject = subject.id;
+  dialog.dataset.phase = "mode";
   dialog.querySelector(".exercise-planet").src = `./assets/${subject.art}.webp`;
-  category.textContent = `${subject.title} · Lớp ${grades[grade]} · Thử thách ${index + 1}`;
+  category.textContent = `${subject.title} · Lớp ${grade} · Thử thách ${index + 1}`;
   exerciseTitle.textContent = "Chọn chế độ";
-  dialog.querySelector(".exercise-topic").textContent = topics[subject.id];
+  dialog.querySelector(".exercise-plaque").textContent = options.plaque ?? subject.title;
+  dialog.querySelector(".exercise-topic").textContent = options.topic;
   dialog.querySelector('input[value="exam"]').checked = true;
   modeScreen.hidden = false;
+  playBar.hidden = true;
   questionScreen.hidden = true;
   updateMode();
   dialog.showModal();
   exerciseTitle.focus();
 }
 
-function startExercise() {
+function openExercise(subject, grade, index) {
+  challenge = { subject, grade, index };
+  attempt = null;
+  showChallengeMode(subject, grades[grade], index, {
+    topic: topics[subject.id],
+    exam: "1 câu hỏi · 1 điểm · 1 phút.",
+    practice: "1 câu hỏi. Bạn sẽ biết ngay kết quả và có thể thử lại.",
+    start: startExercise,
+  });
+}
+
+function startChallengeClock(root, work, limit, onTimeout, focusTarget) {
+  const countdown = root.querySelector(".challenge-countdown");
+  const clock = root.querySelector(".challenge-clock");
+  const value = clock.querySelector("strong");
+  clock.querySelector("span").textContent = limit === null ? "Thời gian làm bài" : "Thời gian còn lại";
+  const startsAt = performance.now() + 3000;
+  const format = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  let pending = true;
+  let interval;
+  work.inert = true;
+  countdown.hidden = false;
+  value.textContent = format(limit ?? 0);
+  function stop() {
+    clearInterval(interval);
+    work.inert = false;
+    countdown.hidden = true;
+  }
+  function tick() {
+    const elapsed = performance.now() - startsAt;
+    if (elapsed < 0) {
+      const count = String(Math.ceil(-elapsed / 1000));
+      if (countdown.textContent !== count) countdown.textContent = count;
+      return;
+    }
+    if (pending) {
+      pending = false;
+      work.inert = false;
+      countdown.hidden = true;
+      focusTarget.focus({ preventScroll: true });
+    }
+    const seconds = Math.floor(elapsed / 1000);
+    const shown = limit === null ? seconds : Math.max(0, limit - seconds);
+    const time = format(shown);
+    if (value.textContent !== time) value.textContent = time;
+    if (limit !== null && shown === 0) {
+      stop();
+      onTimeout();
+    }
+  }
+  tick();
+  interval = setInterval(tick, 100);
+  return stop;
+}
+
+function startExercise(mode) {
   const { subject, grade, index } = challenge;
   const [prompt, correctAnswer, ...distractors] = lessons[subject.id][grade][index];
   const choices = [...distractors];
   choices.splice((index + grade) % 3, 0, correctAnswer);
-  const mode = exerciseMode();
   attempt = { mode, correctAnswer, selected: null, submitted: false };
   question.lang = subject.id === "english" ? "en" : "vi";
   answers.lang = question.lang;
+  dialog.dataset.phase = "play";
   exerciseTitle.textContent = mode === "exam" ? "Thi thử" : "Luyện tập";
+  exerciseProgress.value = 0;
+  exerciseCount.textContent = "0/1 câu đã trả lời";
   question.textContent = prompt;
   feedback.textContent = "";
   submitExercise.hidden = mode !== "exam";
   submitExercise.disabled = true;
   finishExercise.hidden = true;
   modeScreen.hidden = true;
+  playBar.hidden = false;
   questionScreen.hidden = false;
   answers.replaceChildren(...choices.map((choice) => {
     const option = document.createElement("button");
@@ -239,6 +307,8 @@ function startExercise() {
     option.setAttribute("aria-pressed", "false");
     option.addEventListener("click", () => {
       attempt.selected = option;
+      exerciseProgress.value = 1;
+      exerciseCount.textContent = "1/1 câu đã trả lời";
       for (const answer of answers.children) {
         answer.classList.remove("correct", "incorrect");
         answer.setAttribute("aria-pressed", String(answer === option));
@@ -249,6 +319,21 @@ function startExercise() {
     return option;
   }));
   exerciseTitle.focus();
+  stopRegularClock = startChallengeClock(dialog, questionScreen, mode === "exam" ? regularExamSeconds : null, expireExercise, questionScreen.querySelector("h3"));
+}
+
+function expireExercise() {
+  if (attempt.selected) {
+    gradeExercise();
+    feedback.textContent = `Hết giờ. ${feedback.textContent}`;
+    return;
+  }
+  attempt.submitted = true;
+  for (const option of answers.children) option.disabled = true;
+  submitExercise.hidden = true;
+  finishExercise.hidden = false;
+  feedback.textContent = `Hết giờ. Đáp án đúng là ${attempt.correctAnswer}.`;
+  finishExercise.focus();
 }
 
 function gradeExercise() {
@@ -256,6 +341,7 @@ function gradeExercise() {
   const correct = attempt.selected.textContent === attempt.correctAnswer;
   attempt.selected.classList.add(correct ? "correct" : "incorrect");
   if (attempt.mode === "exam") {
+    stopRegularClock?.();
     attempt.submitted = true;
     for (const option of answers.children) option.disabled = true;
     submitExercise.hidden = true;
@@ -274,7 +360,8 @@ function gradeExercise() {
 }
 
 dialog.querySelector(".modes").addEventListener("change", updateMode);
-dialog.querySelector(".start-exercise").addEventListener("click", startExercise);
+dialog.querySelector(".start-exercise").addEventListener("click", () => modeOptions.start(exerciseMode()));
+dialog.addEventListener("close", () => { if (!dialog.open) stopRegularClock?.(); });
 submitExercise.addEventListener("click", gradeExercise);
 finishExercise.addEventListener("click", () => dialog.close());
 
