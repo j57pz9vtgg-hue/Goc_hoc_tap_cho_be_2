@@ -19,13 +19,17 @@ const types = {
 const files = new Map();
 const assetDirectory = new URL("./assets/", import.meta.url);
 const assets = await readdir(assetDirectory, { withFileTypes: true });
-const publicFiles = ["index.html", "style.css", "bingo.css", "app.js", "bingo.js", "lessons.js"];
+const publicFiles = ["index.html", "style.css", "app.js", "access.js", "lessons.js"];
 for (const asset of assets) {
   if (asset.isFile() && /^[a-z0-9-]+\.webp$/.test(asset.name)) publicFiles.push(`assets/${asset.name}`);
 }
 for (const name of publicFiles) {
+  let body = await readFile(new URL(name, import.meta.url));
+  if (name === "index.html") {
+    body = Buffer.from(body.toString("utf8").replace('<html lang="vi">', '<html lang="vi" data-server-authenticated>'));
+  }
   files.set(`/${name}`, {
-    body: await readFile(new URL(name, import.meta.url)),
+    body,
     type: types[name.split(".").at(-1)],
   });
 }

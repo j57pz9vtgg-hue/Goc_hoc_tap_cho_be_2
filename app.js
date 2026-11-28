@@ -174,10 +174,10 @@ const questionScreen = dialog.querySelector(".question-screen");
 const submitExercise = dialog.querySelector(".submit-exercise");
 const finishExercise = dialog.querySelector(".finish-exercise");
 const topics = {
-  english: ["Từ vựng và ngữ pháp", "Chú ý từ khóa, thời gian và ngữ cảnh trong câu."],
-  math: ["Tính toán và suy luận", "Đọc kỹ đề và kiểm tra lại phép tính."],
-  vietnamese: ["Từ và câu tiếng Việt", "Đọc cả câu rồi xét nghĩa của từ trong ngữ cảnh."],
-  science: ["Quan sát và khám phá", "Nghĩ về điều bạn có thể quan sát hoặc kiểm chứng."],
+  english: "Từ vựng và ngữ pháp",
+  math: "Tính toán và suy luận",
+  vietnamese: "Từ và câu tiếng Việt",
+  science: "Quan sát và khám phá",
 };
 let challenge;
 let attempt;
@@ -200,19 +200,14 @@ function openExercise(subject, grade, index) {
   dialog.querySelector(".exercise-planet").src = `./assets/${subject.art}.webp`;
   category.textContent = `${subject.title} · Lớp ${grades[grade]} · Thử thách ${index + 1}`;
   exerciseTitle.textContent = "Chọn chế độ";
-  dialog.querySelector(".exercise-topic").textContent = topics[subject.id][0];
+  dialog.querySelector(".exercise-topic").textContent = topics[subject.id];
   dialog.querySelector('input[value="exam"]').checked = true;
   modeScreen.hidden = false;
   questionScreen.hidden = true;
   updateMode();
-  dialog.querySelector(".bingo-slot").append(document.querySelector(".bingo"));
   dialog.showModal();
   exerciseTitle.focus();
 }
-
-dialog.addEventListener("close", () => {
-  if (!dialog.open) document.querySelector(".bingo-home").append(document.querySelector(".bingo"));
-});
 
 function startExercise() {
   const { subject, grade, index } = challenge;
