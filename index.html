@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#211b67">
   <title>Góc học tập cho bé</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./bingo.css">
   <script src="./lessons.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./bingo.js" defer></script>
@@ -77,10 +78,16 @@
     <aside class="bingo" aria-label="Trợ lý học tập Bingo">
       <div class="bingo-greeting">Xin chào, mình là Bingo. Mình sẽ đồng hành cùng bạn!</div>
       <button class="bingo-toggle" type="button" aria-expanded="false" aria-controls="bingo-chat" aria-label="Mở trò chuyện với Bingo">
-        <img src="./assets/bingo.webp" alt="">
+        <img src="./assets/bingo.webp" width="44" height="44" alt="">
       </button>
       <section class="bingo-chat" id="bingo-chat" aria-labelledby="bingo-title" hidden>
-        <header><h2 id="bingo-title">Bingo</h2><button class="bingo-close" type="button" aria-label="Thu gọn Bingo">×</button></header>
+        <header>
+          <div class="bingo-identity">
+            <img src="./assets/bingo.webp" width="24" height="24" alt="">
+            <h2 id="bingo-title">Bingo</h2>
+          </div>
+          <button class="bingo-close" type="button" aria-label="Thu gọn Bingo">×</button>
+        </header>
         <div class="bingo-log" role="log" aria-label="Cuộc trò chuyện">
           <p>Chào bạn! Bạn muốn xin gợi ý hay hỏi cách học?</p>
         </div>

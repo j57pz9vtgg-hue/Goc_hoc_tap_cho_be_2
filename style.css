@@ -487,69 +487,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .feedback { margin: 14px 0 0; font-weight: 750; }
 .feedback:empty { display: none; }
 
-.bingo {
-  position: fixed;
-  z-index: 8;
-  right: max(13px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #29194f;
-}
-.bingo-toggle {
-  display: grid;
-  width: clamp(48px, 10vw, 70px);
-  aspect-ratio: 1;
-  padding: 3px;
-  border: 2px solid #f7c9ff;
-  border-radius: 50%;
-  background: #8555bf;
-  box-shadow: 0 3px 12px #230b5b80;
-}
-.bingo-toggle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.bingo-greeting {
-  max-width: min(49vw, 210px);
-  padding: 9px 12px;
-  border-radius: 13px 4px 13px 13px;
-  background: #fff;
-  font-size: 13px;
-  font-weight: 750;
-}
-.bingo-chat {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  right: 0;
-  bottom: calc(100% + 9px);
-  width: min(330px, calc(100vw - 26px));
-  max-height: min(430px, calc(100dvh - 110px));
-  padding: 12px;
-  border: 2px solid #dcb7f6;
-  border-radius: 17px;
-  background: #fff8ff;
-  box-shadow: 0 10px 35px #1b07386b;
-  color-scheme: light;
-}
-.bingo-chat header { display: flex; flex: none; align-items: center; justify-content: space-between; }
-.bingo-chat h2 { margin: 0; font-size: 21px; }
-.bingo-chat button { min-height: 34px; border: 0; border-radius: 8px; background: #e9daf9; color: #321e58; font-weight: 750; }
-.bingo-chat :is(button, input):focus-visible { outline: 2px solid #663ca0; outline-offset: 2px; }
-.bingo-close { width: 34px; font-size: 22px; }
-.bingo-log { min-height: 40px; margin: 8px 0; overflow: auto; }
-.bingo-log p { width: fit-content; max-width: 94%; margin: 0 0 6px; padding: 6px 9px; border-radius: 8px; background: #eee5f8; overflow-wrap: anywhere; font-size: 14px; }
-.bingo-log .bingo-message { margin-left: auto; background: #dfcff7; }
-.bingo-prompts, .bingo-form { display: flex; flex: none; gap: 6px; }
-.bingo-prompts { flex-wrap: wrap; margin-bottom: 6px; }
-.bingo-prompts button { padding: 5px 8px; font-size: 12px; }
-.bingo-chat .bingo-mic { flex: none; color: #fff; background: #603299; }
-.bingo-chat .bingo-mic[aria-pressed="true"] { background: #90204a; }
-.bingo-voice-status { margin: 4px 0; font-size: 12px; }
-.bingo-form input { width: 100%; min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid #aa8bc5; border-radius: 8px; font: inherit; }
-.bingo-form button { padding-inline: 11px; }
-.exercise .bingo-greeting { display: none; }
-.exercise .bingo { right: 12px; }
-
 @media (max-width: 500px) {
   .exercise { padding-inline: 13px 17px; }
   .exercise-planet { top: -27px; left: -9px; }
