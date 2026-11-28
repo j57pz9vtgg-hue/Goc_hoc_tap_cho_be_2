@@ -557,17 +557,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: linear-gradient(#662007e8, #782509);
 }
 .timo-toolbar .map-heading h1 { min-width: min(29vw, 520px); }
-.timo-status {
-  position: relative;
-  z-index: 3;
-  width: fit-content;
-  margin: 10px auto;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #351709;
-  text-align: center;
-}
-.timo-status:empty { display: none; }
 .timo-rounds > section {
   position: relative;
   background:

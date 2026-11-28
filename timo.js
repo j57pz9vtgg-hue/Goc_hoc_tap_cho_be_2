@@ -1,6 +1,5 @@
 const timo = document.querySelector(".timo-map");
 const timoRandom = timo.querySelector(".timo-random");
-const timoStatus = timo.querySelector(".timo-status");
 const timoExam = document.querySelector(".timo-exam");
 const timoTitle = timoExam.querySelector("h2");
 const timoQuestionTitle = timoExam.querySelector("#timo-question-title");
@@ -53,7 +52,6 @@ async function renderTimo() {
     }
   }
   if (timoPapers) return;
-  timoStatus.textContent = "Đang tải bộ đề…";
   try {
     const response = await fetch("./timo-data/exams.json");
     if (!response.ok) throw new Error("Missing exam data");
@@ -65,9 +63,8 @@ async function renderTimo() {
     timoPapers = papers;
     for (const button of rounds.querySelectorAll("button")) button.disabled = false;
     timoRandom.disabled = false;
-    timoStatus.textContent = "";
   } catch {
-    if (!timoPapers) timoStatus.textContent = "14 bộ đề nội bộ có trong bản web Toán Timo lớp 2 tải về.";
+    // Public builds may omit the private exam data.
   }
 }
 
