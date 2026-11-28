@@ -1,0 +1,380 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: white;
+  background: #211b67;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:is(button, a):focus-visible { outline: 3px solid #fff195; outline-offset: 5px; }
+
+.galaxy {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 48% 84%, #7c287e 0%, transparent 38%),
+    radial-gradient(ellipse at 94% 106%, #ad61c7 0%, #8d53ba 24%, transparent 68%),
+    linear-gradient(151deg, #161847, #25217c 29%, #6043a4 69%, #9457bc);
+}
+
+.stars { position: absolute; inset: 0; pointer-events: none; }
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #e4c1ff;
+  filter: blur(1px);
+}
+
+.exercise {
+  position: fixed;
+  width: min(92%, 460px);
+  padding: 30px;
+  color: #261b4e;
+  background: #fff5ff;
+  border: 3px solid #ab72d3;
+  border-radius: 22px;
+  box-shadow: 0 22px 70px #180a4f8a;
+}
+.exercise::backdrop { background: #160a3fb8; }
+.exercise h2 { margin: .25em 0; font-size: clamp(22px, 5vw, 30px); }
+.exercise-category { margin: 0 32px 0 0; font-weight: 800; color: #6d369b; }
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #e9d7f6;
+  font-size: 25px;
+  line-height: 1;
+}
+.exercise button:focus-visible { outline-color: #6d369b; }
+.question { line-height: 1.5; }
+.answers { display: grid; gap: 8px; }
+.answers button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #d1b6e9;
+  border-radius: 10px;
+  background: #f1e5fb;
+  text-align: left;
+  font-weight: 700;
+}
+.answers button:hover { background: #e9d7f6; }
+.answers button.correct { background: #d2f2df; border-color: #42936e; }
+.answers button.incorrect { background: #ffe1ec; border-color: #cb5674; }
+.feedback { min-height: 1.5em; margin-bottom: 0; font-weight: 750; }
+
+.planets {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 31vw, 760px);
+}
+
+.planet {
+  --base: #c24b24;
+  --light: #e09042;
+  --edge: #642338;
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: min(18vw, 390px);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  filter: brightness(.72) saturate(.85);
+  opacity: .58;
+  transition: left .3s, top .3s, width .3s, opacity .3s, filter .3s;
+}
+.planet[data-position="left"] { left: 21%; }
+.planet[data-position="right"] { left: 79%; }
+.planet[data-position="center"] {
+  left: 50%;
+  z-index: 2;
+  width: min(34vw, 720px);
+  filter: none;
+  opacity: 1;
+}
+.moon[data-position="center"] { width: min(28vw, 620px); }
+.planet:hover, .planet:focus-visible { filter: none; opacity: 1; }
+.planet:focus-visible { border-radius: 28%; }
+.math { --base: #0aad68; --light: #49d668; --edge: #08543e; }
+.english { --base: #ba0c3d; --light: #ed69ab; --edge: #590d30; }
+.vietnamese { --base: #655398; --light: #b084db; --edge: #382654; }
+.moon { --base: #7532ab; --light: #cd7fe7; --edge: #4e216f; }
+
+.planet-art {
+  display: block;
+  width: 100%;
+  max-height: clamp(220px, 31vw, 720px);
+  object-fit: contain;
+  user-select: none;
+}
+
+.ribbon {
+  position: absolute;
+  z-index: 0;
+  bottom: 5%;
+  left: 50%;
+  width: 88%;
+  transform: translateX(-50%);
+  padding: 0 7% 2%;
+}
+.ribbon::before, .ribbon::after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 94% 46%, 92% 100%, 8% 100%, 6% 46%);
+}
+.ribbon::before { inset: 17% 0 -10%; background: var(--edge); }
+.ribbon::after { inset: 20% 1% -6%; background: var(--base); }
+
+.ribbon-face {
+  display: grid;
+  min-height: 45px;
+  gap: .16em;
+  place-content: center;
+  padding: .36em .55em .44em;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--base) 47%, var(--light));
+  box-shadow: inset 0 2px #ffffff55;
+  font-size: clamp(14px, 1.1vw, 28px);
+  line-height: 1.05;
+  text-shadow: 0 2px 1px #0004;
+}
+.ribbon-face strong { font-weight: 950; text-transform: uppercase; }
+.ribbon-face span { font-size: .6em; font-weight: 750; }
+[data-position="center"] .ribbon-face { font-size: clamp(26px, 2.15vw, 48px); }
+
+.arrow {
+  position: absolute;
+  z-index: 3;
+  top: 51%;
+  width: clamp(40px, 3.2vw, 64px);
+  aspect-ratio: .79;
+  padding: 5px;
+  transform: translateY(-50%);
+  border: 2px solid #e094eb;
+  border-radius: 44% 34%;
+  background: linear-gradient(#d454d2, #7c41bb);
+  box-shadow: inset 0 0 0 3px #722f9f, 0 4px #4b236d;
+}
+.arrow:hover { filter: brightness(1.18); }
+.arrow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.arrow path {
+  fill: none;
+  stroke: #ffe36a;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(2px 0 #24c7ee);
+}
+.previous { left: 3%; }
+.next { right: 3%; }
+
+.level-heading {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: #ffeafa;
+  font-size: clamp(22px, 3vw, 54px);
+  font-weight: 900;
+  text-shadow: 0 4px #38195c;
+  white-space: nowrap;
+}
+
+.game-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-height: 44px;
+  padding: .46em .9em;
+  border: 2px solid #ffae83;
+  border-radius: 9px 16px;
+  background: linear-gradient(#f72268, #bd0854);
+  box-shadow: inset 0 2px #ffe4c78a, 0 4px #6f2442;
+  font-size: clamp(13px, 1.25vw, 22px);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.game-button:hover { filter: brightness(1.15); }
+.galaxy-back { position: absolute; z-index: 4; top: 16px; left: 3%; }
+
+.map {
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#50120226, #50120244),
+    #942b0e url("./assets/trail.webp") center top / cover no-repeat;
+}
+.map-toolbar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  justify-items: center;
+  gap: 12px;
+  padding: 0 2.5vw;
+}
+.map-toolbar .game-button { margin-top: 14px; }
+.map-back { justify-self: start; }
+.random-lesson { justify-self: end; }
+.random-lesson span { font-size: 1.45em; line-height: 1; }
+.map-heading { text-align: center; }
+.map-heading h1 {
+  position: relative;
+  z-index: 1;
+  min-width: min(29vw, 510px);
+  margin: 0;
+  padding: 5px 4vw 9px;
+  border: 4px solid #ee6a3d;
+  border-top: 0;
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(#a40a54, #86063f);
+  font-size: clamp(29px, 3.3vw, 64px);
+  font-weight: 950;
+  line-height: 1.06;
+  text-transform: uppercase;
+  text-shadow: 0 2px #470724;
+}
+.map-subtitle {
+  width: 76%;
+  margin: -3px auto 0;
+  padding: .4em .3em;
+  border: 2px solid #fa9472;
+  border-radius: 0 0 12px 12px;
+  background: #951e2f;
+  font-size: clamp(12px, 1.15vw, 19px);
+  font-weight: 750;
+}
+
+.trail {
+  position: relative;
+  min-height: max(780px, 53vw);
+  margin-top: -70px;
+  overflow: hidden;
+}
+.trail-line, .checkpoints { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail-line path {
+  fill: none;
+  stroke: #ffb21d;
+  stroke-width: 47;
+  stroke-linecap: round;
+  filter: drop-shadow(0 4px 0 #f58313);
+}
+.checkpoint {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  justify-items: center;
+  width: clamp(130px, 15.5vw, 310px);
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 20px;
+  background: none;
+}
+.checkpoint:nth-child(1) { --x: 67.5%; --y: 17%; }
+.checkpoint:nth-child(2) { --x: 35%; --y: 21%; }
+.checkpoint:nth-child(3) { --x: 42%; --y: 48%; }
+.checkpoint:nth-child(4) { --x: 67.8%; --y: 60%; }
+.checkpoint:nth-child(5) { --x: 49.7%; --y: 87%; }
+.checkpoint:hover .checkpoint-gem, .checkpoint:focus-visible .checkpoint-gem { filter: brightness(1.13); }
+
+.checkpoint-gem {
+  display: grid;
+  justify-items: center;
+  place-content: center;
+  width: 78%;
+  aspect-ratio: 1.3;
+  padding: 15% 0 6%;
+  clip-path: polygon(50% 0, 92% 29%, 100% 79%, 93% 100%, 7% 100%, 0 79%, 8% 29%);
+  background:
+    linear-gradient(105deg, #ffc060 12%, transparent 13% 85%, #ffb552 86%),
+    linear-gradient(#fff8b5 23%, #ffe685 76%, #ffb445);
+  color: #10214a;
+  font-size: clamp(33px, 4.25vw, 84px);
+  font-weight: 950;
+  line-height: .97;
+}
+.checkpoint-stars {
+  margin-bottom: .14em;
+  color: #cf5414;
+  font-size: .42em;
+  white-space: nowrap;
+  text-shadow: 0 2px #ffedab;
+}
+.checkpoint-label {
+  position: relative;
+  width: 100%;
+  margin-top: -.35em;
+  padding: .55em .13em;
+  border: 3px solid #ffcb68;
+  border-radius: 20px 20px 28px 28px;
+  background: linear-gradient(#4a2319, #271612 65%, #68381f);
+  box-shadow: 0 4px #692c15;
+  font-size: clamp(14px, 1.48vw, 28px);
+  font-weight: 850;
+  white-space: nowrap;
+}
+.completion {
+  position: absolute;
+  top: -13%;
+  left: 50%;
+  z-index: 1;
+  width: 1.45em;
+  transform: translateX(-50%);
+  border: 1px solid #ffe883;
+  border-radius: 50%;
+  background: linear-gradient(#ffd877, #f08023);
+  font-size: clamp(18px, 2.1vw, 34px);
+  font-weight: 900;
+  line-height: 1.38;
+  text-shadow: 0 2px #994918;
+}
+
+@media (max-width: 680px) {
+  .planets { height: min(112vw, 600px); }
+  .planet { top: 82%; width: min(42vw, 225px); }
+  .planet[data-position="left"] { left: 25%; }
+  .planet[data-position="right"] { left: 75%; }
+  .planet[data-position="center"] { top: 32%; width: min(78vw, 395px); }
+  .moon[data-position="center"] { width: min(68vw, 360px); }
+  .planet-art { max-height: 48vw; }
+  [data-position="center"] .planet-art { max-height: 67vw; }
+  .ribbon { width: 100%; }
+  .ribbon-face { min-height: 40px; }
+  .arrow { top: 43%; }
+  .previous { left: 2%; }
+  .next { right: 2%; }
+  .level-heading { top: 31px; }
+  .galaxy-back { top: 12px; left: 2%; }
+  .map-toolbar { grid-template-columns: 1fr 1fr; gap: 6px; padding-inline: 3vw; }
+  .map-heading { grid-column: 1 / -1; grid-row: 2; }
+  .map-heading h1 { min-width: 55vw; }
+  .trail { margin-top: -22px; min-height: 680px; }
+  .trail-line { width: 138%; max-width: none; margin-left: -19%; }
+  .checkpoint:nth-child(1) { --x: 73%; --y: 16%; }
+  .checkpoint:nth-child(2) { --x: 28%; --y: 22%; }
+  .checkpoint:nth-child(3) { --x: 37%; --y: 48%; }
+  .checkpoint:nth-child(4) { --x: 74%; --y: 60%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet { transition: none; }
+}

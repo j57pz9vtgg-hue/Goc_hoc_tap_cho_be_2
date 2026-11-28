@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211b67">
+  <title>Góc học tập cho bé</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./lessons.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main aria-label="Góc học tập cho bé">
+    <section class="galaxy" aria-label="Khám phá các hành tinh">
+      <div class="stars" aria-hidden="true"></div>
+      <a class="game-button galaxy-back" href="#" hidden>← Trở về</a>
+      <h1 class="level-heading" tabindex="-1" hidden></h1>
+      <button class="arrow previous" type="button" aria-label="Hành tinh trước">
+        <svg viewBox="0 0 32 48" aria-hidden="true"><path d="M22 7 9 24l13 17"/></svg>
+      </button>
+      <section class="planets" aria-label="Chọn hành tinh"></section>
+      <button class="arrow next" type="button" aria-label="Hành tinh tiếp theo">
+        <svg viewBox="0 0 32 48" aria-hidden="true"><path d="m10 7 13 17-13 17"/></svg>
+      </button>
+    </section>
+
+    <section class="map" aria-labelledby="map-title" hidden>
+      <header class="map-toolbar">
+        <a class="game-button map-back" href="#">← Trở về</a>
+        <div class="map-heading"><h1 id="map-title" tabindex="-1"></h1><p class="map-subtitle"></p></div>
+        <button class="game-button random-lesson" type="button">Ngẫu nhiên <span aria-hidden="true">⚄</span></button>
+      </header>
+      <div class="trail">
+        <svg class="trail-line" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M735 -40 Q765 55 675 150 C610 265 438 120 350 193 S267 566 420 465 S646 423 678 585 S429 733 497 865 Q551 980 405 1040"/>
+        </svg>
+        <div class="checkpoints"></div>
+      </div>
+    </section>
+  </main>
+  <dialog class="exercise" aria-labelledby="exercise-title">
+    <form method="dialog"><button class="close" aria-label="Đóng bài luyện tập" autofocus>×</button></form>
+    <p class="exercise-category"></p>
+    <h2 id="exercise-title"></h2>
+    <p class="question"></p>
+    <div class="answers"></div>
+    <p class="feedback" role="status"></p>
+  </dialog>
+</body>
+</html>
