@@ -10,9 +10,13 @@ Chạy lệnh sau ở thư mục gốc của kho mã, rồi mở `http://127.0.0
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-## GitHub Pages
+## Triển khai riêng tư bằng mật khẩu
 
-Trang sử dụng các tệp tĩnh ở thư mục gốc. Sau khi đưa mã lên nhánh cần xuất bản, mở **Settings → Pages**, chọn **Deploy from a branch**, chọn nhánh và thư mục **/(root)**.
+Chạy `node private-server.mjs` dưới Node.js 22 trở lên trên dịch vụ có HTTPS. Đặt `SITE_PASSWORD` bằng một mật khẩu ngẫu nhiên dài ít nhất 16 ký tự ASCII, không có dấu cách, qua mục biến môi trường bí mật của dịch vụ. Máy chủ nghe trên `PORT` do dịch vụ cấp, hoặc 3000 theo mặc định.
+
+Ví dụ với Render, tạo **Web Service** từ kho này và chọn nhánh `main`. Dùng môi trường **Node**, lệnh build `node --check private-server.mjs` và lệnh start `node private-server.mjs`. Sau khi triển khai, mở link HTTPS của dịch vụ, nhập tên người dùng `chu-web` và mật khẩu đã đặt. Dùng cùng link trên điện thoại và máy tính.
+
+Sau khi kiểm tra link mới, vào **Settings → Pages** trên GitHub và hủy xuất bản bản GitHub Pages cũ. Nếu cần giữ cả nội dung trong kho mã riêng tư, chuyển kho sang **Private** và chỉ giữ quyền truy cập cho tài khoản của bạn và kết nối triển khai. Khóa trên máy chủ chỉ bảo vệ nội dung phục vụ qua link mới.
 
 ## Nội dung
 
