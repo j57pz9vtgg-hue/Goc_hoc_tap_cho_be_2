@@ -15,13 +15,14 @@ const types = {
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   json: "application/json; charset=utf-8",
+  bin: "application/octet-stream",
   webp: "image/webp",
 };
 const files = new Map();
 const assetDirectory = new URL("./assets/", import.meta.url);
 const assets = await readdir(assetDirectory, { withFileTypes: true });
 const publicFiles = [
-  "index.html", "style.css", "app.js", "access.js", "lessons.js", "timo.js",
+  "index.html", "style.css", "app.js", "access.js", "lessons.js", "timo.js", "timo-lop-2.bin",
 ];
 for (const asset of assets) {
   if (asset.isFile() && /^[a-z0-9-]+\.webp$/.test(asset.name)) publicFiles.push(`assets/${asset.name}`);

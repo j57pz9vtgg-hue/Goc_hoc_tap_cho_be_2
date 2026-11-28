@@ -1,5 +1,10 @@
 const timo = document.querySelector(".timo-map");
 const timoRandom = timo.querySelector(".timo-random");
+const timoUnlock = document.querySelector(".timo-unlock");
+const timoUnlockForm = timoUnlock.querySelector(".timo-code-form");
+const timoCode = timoUnlockForm.querySelector("input");
+const timoUnlockSubmit = timoUnlockForm.querySelector("button");
+const timoUnlockStatus = timoUnlockForm.querySelector(".timo-unlock-status");
 const timoExam = document.querySelector(".timo-exam");
 const timoTitle = timoExam.querySelector("h2");
 const timoQuestionTitle = timoExam.querySelector("#timo-question-title");
@@ -18,10 +23,14 @@ const timoProgress = timoExam.querySelector("progress");
 const timoCount = timoExam.querySelector(".timo-count");
 
 let timoPapers;
+let timoImages;
+let timoPlainLoad;
+let timoEncryptedLoad;
+let timoUnlockIndex;
 let timoAttempt;
 let stopTimoClock;
 
-async function renderTimo() {
+function renderTimo() {
   const rounds = timo.querySelector(".timo-rounds");
   if (!rounds.childElementCount) {
     for (const [roundIndex, title] of ["Vòng loại", "Vòng quốc gia"].entries()) {
@@ -36,7 +45,6 @@ async function renderTimo() {
       for (let number = 1; number <= 7; number++) {
         const index = roundIndex * 7 + number - 1;
         const button = createCheckpoint(index, timoCompletionKey(index), () => openTimoChallenge(index));
-        button.disabled = true;
         button.classList.add("timo-card");
         cards.append(button);
       }
@@ -44,21 +52,98 @@ async function renderTimo() {
       rounds.append(section);
     }
   }
-  if (timoPapers) return;
+  timoRandom.disabled = false;
+}
+
+function validTimoPapers(papers) {
+  return Array.isArray(papers) && papers.length === 14 &&
+    papers.every((paper) => Array.isArray(paper) && paper.length === 25);
+}
+
+async function loadTimoServerData() {
   try {
     const response = await fetch("./timo-data/exams.json");
-    if (!response.ok) throw new Error("Missing exam data");
+    if (!response.ok) return;
     const papers = await response.json();
-    if (!Array.isArray(papers) || papers.length !== 14 ||
-        papers.some((paper) => !Array.isArray(paper) || paper.length !== 25)) {
-      throw new Error("Invalid exam data");
-    }
-    timoPapers = papers;
-    for (const button of rounds.querySelectorAll("button")) button.disabled = false;
-    timoRandom.disabled = false;
+    if (validTimoPapers(papers)) timoPapers = papers;
   } catch {
-    // Public builds may omit the private exam data.
+    // A private deployment can also use the encrypted package.
   }
+}
+
+async function fetchTimoPackage() {
+  const response = await fetch("./timo-lop-2.bin", { cache: "no-cache" });
+  if (!response.ok) throw new Error("Unavailable TIMO data");
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function unlockTimoPackage(bytes, code) {
+  const encode = new TextEncoder();
+  const digest = await crypto.subtle.digest("SHA-256", encode.encode(code));
+  const key = await crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["decrypt"]);
+  const clear = await crypto.subtle.decrypt({
+    name: "AES-GCM",
+    iv: bytes.subarray(0, 12),
+    additionalData: encode.encode("goc-hoc-tap/timo-lop-2/v1"),
+  }, key, bytes.subarray(12));
+  return JSON.parse(new TextDecoder().decode(clear));
+}
+
+timoUnlockForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const code = timoCode.value.trim();
+  if (!/^[A-Za-z0-9_-]{32}$/.test(code)) {
+    timoUnlockStatus.textContent = "Mã riêng chưa đúng. Hãy sao chép đủ 32 ký tự.";
+    return;
+  }
+  if (!globalThis.crypto?.subtle) {
+    timoUnlockStatus.textContent = "Hãy mở trang bằng link HTTPS để nhập mã riêng.";
+    return;
+  }
+  timoCode.disabled = true;
+  timoUnlockSubmit.disabled = true;
+  timoUnlockStatus.textContent = "Đang mở bộ đề…";
+  try {
+    let bytes;
+    try {
+      timoEncryptedLoad ??= fetchTimoPackage();
+      bytes = await timoEncryptedLoad;
+    } catch {
+      timoEncryptedLoad = undefined;
+      timoUnlockStatus.textContent = "Chưa tải được bộ đề. Bạn thử lại sau khi kiểm tra mạng.";
+      return;
+    }
+    let data;
+    try {
+      data = await unlockTimoPackage(bytes, code);
+    } catch {
+      timoUnlockStatus.textContent = "Mã riêng chưa đúng. Bạn hãy kiểm tra rồi thử lại.";
+      return;
+    }
+    if (!validTimoPapers(data.papers) || !data.images) {
+      timoUnlockStatus.textContent = "Gói đề không hợp lệ.";
+      return;
+    }
+    timoPapers = data.papers;
+    timoImages = data.images;
+    if (timoUnlock.open) {
+      timoUnlock.close();
+      showTimoChallenge(timoUnlockIndex);
+    }
+  } finally {
+    timoCode.disabled = false;
+    timoUnlockSubmit.disabled = false;
+    if (timoUnlock.open) {
+      timoCode.focus();
+      timoCode.select();
+    } else {
+      timoUnlockForm.reset();
+    }
+  }
+});
+
+function timoAsset(name) {
+  return timoImages ? `data:image/webp;base64,${timoImages[name]}` : `./timo-data/${name}`;
 }
 
 function timoCompletionKey(index) {
@@ -66,10 +151,27 @@ function timoCompletionKey(index) {
 }
 
 timoRandom.addEventListener("click", () => {
-  openTimoChallenge(Math.floor(Math.random() * timoPapers.length));
+  const total = timo.querySelectorAll(".timo-card").length;
+  openTimoChallenge(Math.floor(Math.random() * total));
 });
 
-function openTimoChallenge(index) {
+async function openTimoChallenge(index) {
+  if (!timoPapers && document.documentElement.hasAttribute("data-server-authenticated")) {
+    await (timoPlainLoad ??= loadTimoServerData());
+  }
+  if (timo.hidden || dialog.open || timoExam.open || timoUnlock.open) return;
+  if (timoPapers) {
+    showTimoChallenge(index);
+  } else {
+    timoUnlockIndex = index;
+    timoUnlockStatus.textContent = "";
+    timoUnlockForm.reset();
+    timoUnlock.showModal();
+    timoCode.focus();
+  }
+}
+
+function showTimoChallenge(index) {
   const subject = subjects.find((item) => item.id === "timo");
   const qualifying = index < 7;
   const plaque = `${qualifying ? "Vòng loại" : "Vòng quốc gia"} · Đề ${index % 7 + 1}`;
@@ -138,7 +240,7 @@ function showTimoQuestion(position, focus = false) {
   timoQuestionTitle.textContent = `Câu ${question.number} / 25`;
   timoQuestion.replaceChildren(...question.images.map((name, index) => {
     const image = document.createElement("img");
-    image.src = `./timo-data/${name}`;
+    image.src = timoAsset(name);
     image.alt = index ? "Phần tiếp theo của câu hỏi" : question.text;
     return image;
   }));
@@ -218,7 +320,7 @@ function submitTimoExam(timedOut = false) {
   const review = 25 - marked;
   timoResult.textContent = `${timedOut ? "Hết giờ. " : ""}Đúng ${correct}/${marked} câu chấm tự động.${review ? ` ${review} câu cần đối chiếu.` : ""}`;
   if (review) {
-    timoKey.querySelector("img").src = `./timo-data/${timoAttempt.index + 1}/answer-key.webp`;
+    timoKey.querySelector("img").src = timoAsset(`${timoAttempt.index + 1}/answer-key.webp`);
     timoKey.hidden = false;
   }
   showTimoQuestion(timoAttempt.active);

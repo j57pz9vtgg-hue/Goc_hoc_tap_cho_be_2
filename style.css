@@ -243,14 +243,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   filter: drop-shadow(0 5px 0 #df7611);
 }
 .checkpoint {
-  --gem-edge: #9ba4ae;
-  --gem-facet-light: #f4f7fb;
-  --gem-facet-dark: #868f9b;
-  --gem-face: #d4dce4;
-  --gem-dark: #adb7c3;
-  --label-edge: #b0bdcb;
-  --label-dark: #262c35;
-  --label-light: #414a57;
+  --gem-art: url("./assets/checkpoint-silver.webp");
+  --label-edge: #bdcadb;
+  --label-dark: #181b26;
+  --label-light: #333e50;
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -266,61 +262,45 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .checkpoint:nth-child(1) { --x: 67.5%; --y: 31%; }
 .checkpoint:nth-child(2) { --x: 35%; --y: 62%; }
-.checkpoint:hover .checkpoint-gem, .checkpoint:focus-visible .checkpoint-gem { filter: brightness(1.13); }
+.checkpoint:enabled:hover .checkpoint-gem,
+.checkpoint:focus-visible .checkpoint-gem { filter: brightness(1.12); }
 
 .checkpoint-gem {
   display: grid;
-  justify-items: center;
-  place-content: center;
+  place-items: center;
   width: 78%;
-  aspect-ratio: 1.3;
-  padding: 12% 0 6%;
-  clip-path: polygon(50% 0, 84% 17%, 97% 45%, 100% 77%, 88% 100%, 12% 100%, 0 77%, 3% 45%, 16% 17%);
-  background:
-    linear-gradient(126deg, var(--gem-facet-light) 14%, transparent 14% 74%, var(--gem-facet-dark) 75%),
-    linear-gradient(24deg, var(--gem-edge) 16%, transparent 17% 83%, var(--gem-facet-light) 84%),
-    linear-gradient(var(--gem-face) 48%, var(--gem-dark));
-  color: #162334;
+  aspect-ratio: 1.21;
+  padding-bottom: 16%;
+  background: var(--gem-art) center / 100% 100% no-repeat;
+  color: #172538;
   font-size: clamp(33px, 4.1vw, 80px);
   font-weight: 950;
   line-height: .97;
-  text-shadow: 0 1px #ffffffa8;
-}
-.checkpoint-stars {
-  display: none;
-  margin-bottom: .15em;
-  font-size: .34em;
-  color: #9b3c11;
-  white-space: nowrap;
+  text-shadow: 0 2px #ffffffe0;
 }
 .checkpoint.is-complete {
-  --gem-edge: #dc9a22;
-  --gem-facet-light: #fff5b7;
-  --gem-facet-dark: #e69527;
-  --gem-face: #ffde71;
-  --gem-dark: #ffb838;
-  --label-edge: #ffcb68;
-  --label-dark: #301b12;
-  --label-light: #5a3220;
+  --gem-art: url("./assets/checkpoint-gold.webp");
+  --label-edge: #ffc965;
+  --label-dark: #32211a;
+  --label-light: #5e3824;
 }
-.checkpoint.is-complete .checkpoint-stars { display: block; }
 .checkpoint-label {
   position: relative;
-  width: 100%;
-  margin-top: -.33em;
-  padding: .43em .13em;
-  border: 3px solid var(--label-edge);
-  border-radius: 9px 19px;
+  width: 94%;
+  margin-top: -.51em;
+  padding: .42em .3em;
+  border: 2px solid var(--label-edge);
+  border-radius: 7px 19px;
   background: linear-gradient(var(--label-light), var(--label-dark));
-  box-shadow: 0 4px #3b1b10;
-  font-size: clamp(14px, 1.48vw, 28px);
+  box-shadow: inset 0 1px #ffffff35, 0 4px #2d1011;
+  font-size: clamp(14px, 1.48vw, 27px);
   font-weight: 850;
   white-space: nowrap;
 }
 .completion {
   position: absolute;
-  top: -13%;
-  left: 50%;
+  top: -3%;
+  left: 75%;
   z-index: 1;
   width: 1.45em;
   transform: translateX(-50%);
@@ -682,6 +662,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .timo-cards { height: 850px; }
   .timo-cards .timo-card { width: clamp(111px, 32vw, 145px); }
 }
+.timo-unlock {
+  width: min(92vw, 460px);
+  max-height: 94dvh;
+  padding: clamp(16px, 4vw, 26px);
+  border: 3px solid #f7bf68;
+  border-radius: 16px 24px;
+  color: #fff9ec;
+  background: radial-gradient(ellipse at 72% 0%, #9d3629, transparent 70%), #531e1d;
+}
+.timo-unlock::backdrop { background: #351015c4; backdrop-filter: blur(6px); }
+.timo-unlock h2 { margin: 15px 0; font-size: clamp(20px, 5vw, 30px); }
+.timo-code-form { display: grid; gap: 9px; }
+.timo-code-form label { font-weight: 760; }
+.timo-code-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #f7bf68;
+  border-radius: 9px;
+  background: #fff8ee;
+  color: #2c1d1a;
+  font: inherit;
+}
+.timo-code-form .game-button { justify-self: start; margin-top: 5px; }
+.timo-unlock-status { min-height: 1.4em; margin: 5px 0 0; color: #ffe3a8; }
 .timo-exam {
   width: min(97vw, 1280px);
   max-height: 96dvh;

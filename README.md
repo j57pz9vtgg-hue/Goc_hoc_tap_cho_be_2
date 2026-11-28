@@ -34,4 +34,6 @@ Màn hình nhập mã trên GitHub Pages chỉ là khóa giao diện. Mã kiểm
 
 Mở **Toán Timo → Lớp 2**, rồi chọn một trong 14 thử thách. Mỗi bộ đề có 25 câu. Vòng loại dùng lựa chọn A–D trong 60 phút và Vòng quốc gia dùng ô điền đáp án trong 90 phút. Các câu hình vẽ hoặc biểu thức phức tạp cần đối chiếu thủ công sau khi nộp.
 
-Dữ liệu nội bộ được đặt trong thư mục `timo-data/` cạnh `index.html`. Thư mục này được Git bỏ qua. Đặt dữ liệu cạnh máy chủ riêng tư rồi chạy lại máy chủ để sử dụng đầy đủ 14 bộ đề trên web, không cần chọn PDF.
+Trên GitHub Pages, bộ đề được phục vụ trong gói mã hóa `timo-lop-2.bin`. Khi bấm thử thách lần đầu, nhập mã riêng trong hộp thoại **Mở bộ đề Toán Timo**. Bộ đề được giải mã trong bộ nhớ của tab trình duyệt. Tải lại trang hoặc mở tab mới sẽ cần nhập lại mã.
+
+Dữ liệu rõ nằm trong `timo-data/` và được Git bỏ qua. Máy chủ riêng tư đọc thẳng dữ liệu từ thư mục này nếu có. Để tạo lại gói mã hóa, chạy `node scripts/build-timo-protected.mjs /duong-dan/den/tep-ma-rieng.txt` với tệp chứa mã riêng 32 ký tự được sinh từ 24 byte ngẫu nhiên. Giữ tệp mã riêng ở ngoài kho mã.

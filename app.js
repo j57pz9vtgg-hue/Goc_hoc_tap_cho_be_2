@@ -32,6 +32,7 @@ function route(event) {
   const grade = subjectGrades.findIndex((number) => gradeId === `lop-${number}`);
   if (dialog.open) dialog.close();
   if (timoExam.open) timoExam.close();
+  if (timoUnlock.open) timoUnlock.close();
   currentSubject = subject;
   currentGrade = grade;
   if (subject) selected.set("subjects", subjects.indexOf(subject));
@@ -166,7 +167,7 @@ function createCheckpoint(index, key, open) {
   button.className = "checkpoint";
   button.dataset.index = String(index);
   button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
-    <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${number}</span>
+    <span class="checkpoint-gem" aria-hidden="true">${number}</span>
     <span class="checkpoint-label">Thử thách ${number}</span>`;
   if (isCompleted(key)) markCheckpoint(button);
   button.addEventListener("click", open);
