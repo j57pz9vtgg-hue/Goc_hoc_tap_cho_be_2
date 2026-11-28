@@ -3,7 +3,7 @@ const subjects = [
   { id: "math", title: "Toán", art: "study", subtitle: "Vương quốc con số" },
   { id: "english", title: "Tiếng Anh", art: "junior", subtitle: "Hành tinh ngôn ngữ" },
   { id: "vietnamese", title: "Tiếng Việt", art: "primary", subtitle: "Khám phá tiếng Việt" },
-  { id: "timo", title: "Toán Timo", art: "moon-2", subtitle: "Lớp 2 · 14 bộ đề", grades: [2] },
+  { id: "timo", title: "Toán Timo", art: "moon-2", grades: [2] },
 ];
 
 const grades = Array.from({ length: 12 }, (_, index) => index + 1);
