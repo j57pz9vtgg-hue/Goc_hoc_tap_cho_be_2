@@ -549,12 +549,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .access-form button { background: #7544b0; color: white; font-weight: 800; }
 .access-error { min-height: 1.4em; margin: 0; color: #ffcedd; }
 
-.timo {
+.timo-map {
   min-height: 100svh;
   padding: clamp(16px, 4vw, 44px) max(4vw, calc((100vw - 1000px) / 2));
   background: radial-gradient(ellipse at 80% 20%, #603b93, transparent 65%), #25194d;
 }
-.timo h1 { margin: .75em 0 .55em; font-size: clamp(26px, 5vw, 48px); }
+.timo-map h1 { margin: .75em 0 .55em; font-size: clamp(26px, 5vw, 48px); }
 .timo-status { min-height: 1.5em; }
 .timo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
 .timo-card {

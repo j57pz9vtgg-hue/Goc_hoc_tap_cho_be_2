@@ -40,7 +40,7 @@ function route(event) {
   const showMap = Boolean(subject && grade >= 0);
   galaxy.hidden = showMap;
   const showTimo = showMap && subject.id === "timo";
-  document.querySelector(".timo").hidden = !showTimo;
+  document.querySelector(".timo-map").hidden = !showTimo;
   map.hidden = !showMap || showTimo;
   if (showTimo) renderTimo();
   else if (showMap) renderMap(subject, grade);

@@ -1,4 +1,4 @@
-const timo = document.querySelector(".timo");
+const timo = document.querySelector(".timo-map");
 const timoStatus = timo.querySelector(".timo-status");
 const timoExam = document.querySelector(".timo-exam");
 const timoTitle = timoExam.querySelector("h2");
