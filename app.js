@@ -1,5 +1,7 @@
 const galaxy = document.querySelector(".galaxy");
 const planets = document.querySelector(".planets");
+const gradePicker = document.querySelector(".grade-picker");
+const gradeSelect = gradePicker.querySelector("select");
 const heading = document.querySelector(".level-heading");
 const galaxyBack = document.querySelector(".galaxy-back");
 const map = document.querySelector(".map");
@@ -19,24 +21,24 @@ const moons = ["moon-1", "moon-2", "moon-3"];
 const selected = new Map([["subjects", 1]]);
 const completed = new Set();
 let currentSubject;
-let currentLevel;
+let currentGrade;
 let activeCards = [];
 let carouselKey = "subjects";
 
 function route(event) {
-  const [subjectId, levelId] = location.hash.slice(1).split("/");
+  const [subjectId, gradeId] = location.hash.slice(1).split("/");
   const subject = subjects.find((item) => item.id === subjectId);
-  const level = ["1", "2", "3"].indexOf(levelId);
+  const grade = grades.findIndex((number) => gradeId === `lop-${number}`);
   if (dialog.open) dialog.close();
   currentSubject = subject;
-  currentLevel = level;
+  currentGrade = grade;
   if (subject) selected.set("subjects", subjects.indexOf(subject));
-  if (subject && level >= 0) selected.set(subject.id, level);
+  if (subject && grade >= 0) selected.set(subject.id, grade);
 
-  const showMap = Boolean(subject && level >= 0);
+  const showMap = Boolean(subject && grade >= 0);
   galaxy.hidden = showMap;
   map.hidden = !showMap;
-  if (showMap) renderMap(subject, level);
+  if (showMap) renderMap(subject, grade);
   else renderGalaxy(subject);
   if (event) {
     const target = showMap ? mapTitle : subject ? heading : activeCards[selected.get("subjects")];
@@ -47,15 +49,16 @@ function route(event) {
 
 function renderGalaxy(subject) {
   const items = subject
-    ? subject.levels.map((title, index) => ({
-        title, art: moons[index], theme: "moon", subtitle: "",
-        href: `#${subject.id}/${index + 1}`,
+    ? grades.map((number, index) => ({
+        title: `Lớp ${number}`, art: moons[index % moons.length], theme: "moon", subtitle: "",
+        href: `#${subject.id}/lop-${number}`,
       }))
     : subjects.map((item) => ({ ...item, href: `#${item.id}`, theme: item.id }));
 
   carouselKey = subject?.id ?? "subjects";
   galaxyBack.hidden = !subject;
   heading.hidden = !subject;
+  gradePicker.hidden = !subject;
   heading.textContent = subject?.title ?? "";
   activeCards = items.map((item) => {
     const link = document.createElement("a");
@@ -88,6 +91,7 @@ function renderGalaxy(subject) {
 
 function showSelection(index) {
   selected.set(carouselKey, index);
+  if (!gradePicker.hidden) gradeSelect.value = String(index);
   activeCards.forEach((card, cardIndex) => {
     const distance = (cardIndex - index + activeCards.length) % activeCards.length;
     const positions = ["center", "right"];
@@ -105,6 +109,7 @@ function moveSelection(direction) {
 document.querySelector(".previous").addEventListener("click", () => moveSelection(-1));
 document.querySelector(".next").addEventListener("click", () => moveSelection(1));
 galaxy.addEventListener("keydown", (event) => {
+  if (event.target === gradeSelect) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   const focused = activeCards.includes(document.activeElement);
@@ -112,8 +117,13 @@ galaxy.addEventListener("keydown", (event) => {
   if (focused) activeCards[selected.get(carouselKey)].focus({ preventScroll: true });
 });
 
-function completionKey(subject, level, index) {
-  return `goc-hoc-tap:${subject.id}:${level}:${index}`;
+for (const [index, number] of grades.entries()) {
+  gradeSelect.add(new Option(`Lớp ${number}`, String(index)));
+}
+gradeSelect.addEventListener("change", () => showSelection(Number(gradeSelect.value)));
+
+function completionKey(subject, grade, index) {
+  return `goc-hoc-tap:${subject.id}:lop-${grades[grade]}:${index}`;
 }
 
 function isCompleted(key) {
@@ -134,11 +144,11 @@ function saveCompletion(key) {
   }
 }
 
-function renderMap(subject, level) {
-  mapTitle.textContent = subject.levels[level];
+function renderMap(subject, grade) {
+  mapTitle.textContent = `Lớp ${grades[grade]}`;
   mapSubtitle.textContent = subject.title;
   mapBack.href = `#${subject.id}`;
-  checkpoints.replaceChildren(...lessons[subject.id][level].map((_, index) => {
+  checkpoints.replaceChildren(...lessons[subject.id][grade].map((_, index) => {
     const number = index + 1;
     const button = document.createElement("button");
     button.type = "button";
@@ -147,8 +157,8 @@ function renderMap(subject, level) {
     button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
       <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${number}</span>
       <span class="checkpoint-label">Thử thách ${number}</span>`;
-    if (isCompleted(completionKey(subject, level, index))) markCheckpoint(button);
-    button.addEventListener("click", () => openExercise(subject, level, index));
+    if (isCompleted(completionKey(subject, grade, index))) markCheckpoint(button);
+    button.addEventListener("click", () => openExercise(subject, grade, index));
     return button;
   }));
 }
@@ -183,12 +193,12 @@ function updateMode() {
     : "1 câu hỏi. Bạn sẽ biết ngay kết quả và có thể thử lại.";
 }
 
-function openExercise(subject, level, index) {
-  challenge = { subject, level, index };
+function openExercise(subject, grade, index) {
+  challenge = { subject, grade, index };
   attempt = null;
   dialog.dataset.subject = subject.id;
   dialog.querySelector(".exercise-planet").src = `./assets/${subject.art}.webp`;
-  category.textContent = `${subject.title} · ${subject.levels[level]} · Thử thách ${index + 1}`;
+  category.textContent = `${subject.title} · Lớp ${grades[grade]} · Thử thách ${index + 1}`;
   exerciseTitle.textContent = "Chọn chế độ";
   dialog.querySelector(".exercise-topic").textContent = topics[subject.id][0];
   dialog.querySelector('input[value="exam"]').checked = true;
@@ -205,10 +215,10 @@ dialog.addEventListener("close", () => {
 });
 
 function startExercise() {
-  const { subject, level, index } = challenge;
-  const [prompt, correctAnswer, ...distractors] = lessons[subject.id][level][index];
+  const { subject, grade, index } = challenge;
+  const [prompt, correctAnswer, ...distractors] = lessons[subject.id][grade][index];
   const choices = [...distractors];
-  choices.splice((index + level) % 3, 0, correctAnswer);
+  choices.splice((index + grade) % 3, 0, correctAnswer);
   const mode = exerciseMode();
   attempt = { mode, correctAnswer, selected: null, submitted: false };
   question.lang = subject.id === "english" ? "en" : "vi";
@@ -241,7 +251,7 @@ function startExercise() {
 }
 
 function gradeExercise() {
-  const { subject, level, index } = challenge;
+  const { subject, grade, index } = challenge;
   const correct = attempt.selected.textContent === attempt.correctAnswer;
   attempt.selected.classList.add(correct ? "correct" : "incorrect");
   if (attempt.mode === "exam") {
@@ -257,7 +267,7 @@ function gradeExercise() {
     finishExercise.hidden = !correct;
   }
   if (correct) {
-    saveCompletion(completionKey(subject, level, index));
+    saveCompletion(completionKey(subject, grade, index));
     markCheckpoint(checkpoints.children[index]);
   }
 }
@@ -268,11 +278,11 @@ submitExercise.addEventListener("click", gradeExercise);
 finishExercise.addEventListener("click", () => dialog.close());
 
 randomButton.addEventListener("click", () => {
-  const count = lessons[currentSubject.id][currentLevel].length;
+  const count = lessons[currentSubject.id][currentGrade].length;
   const all = Array.from({ length: count }, (_, index) => index);
-  const unfinished = all.filter((index) => !isCompleted(completionKey(currentSubject, currentLevel, index)));
+  const unfinished = all.filter((index) => !isCompleted(completionKey(currentSubject, currentGrade, index)));
   const pool = unfinished.length ? unfinished : all;
-  openExercise(currentSubject, currentLevel, pool[Math.floor(Math.random() * pool.length)]);
+  openExercise(currentSubject, currentGrade, pool[Math.floor(Math.random() * pool.length)]);
 });
 
 const stars = document.querySelector(".stars");

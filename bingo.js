@@ -27,8 +27,8 @@ function bingoReply(message) {
   }
   if (/thi thu|nop bai|diem/.test(text)) return "Trong Thi thử, bạn chọn một đáp án rồi bấm Nộp bài để xem điểm.";
   if (/luyen tap|thu lai/.test(text)) return "Trong Luyện tập, trang báo kết quả ngay. Nếu chưa đúng, bạn có thể chọn lại.";
-  if (/cach hoc|bat dau|o dau|the nao|lam sao/.test(text)) return "Chọn một hành tinh môn học, chọn cấp độ, rồi mở một thử thách trên bản đồ.";
-  if (/tieng anh|toan|khoa hoc|tieng viet|mon gi/.test(text)) return "Có bốn môn để khám phá: Toán, Tiếng Việt, Tiếng Anh và Khoa học. Mỗi môn có ba cấp độ.";
+  if (/cach hoc|bat dau|o dau|the nao|lam sao/.test(text)) return "Chọn một hành tinh môn học, chọn lớp, rồi mở một thử thách trên bản đồ.";
+  if (/tieng anh|toan|khoa hoc|tieng viet|mon gi/.test(text)) return "Có bốn môn để khám phá: Toán, Tiếng Việt, Tiếng Anh và Khoa học. Mỗi môn có các lớp từ 1 đến 12.";
   if (/cam on/.test(text)) return "Cố lên nhé! Mình luôn ở đây khi bạn cần.";
   if (/chao|hello|^hi$/.test(text)) return subject ? `Chào bạn! Mình cùng khám phá môn ${subject.title} nhé?` : "Chào bạn! Hôm nay bạn muốn khám phá môn nào?";
   return "Mình có thể chỉ cách học hoặc gợi ý trong bài luyện tập. Bạn thử hỏi “Cách học” hoặc “Cho mình gợi ý” nhé.";

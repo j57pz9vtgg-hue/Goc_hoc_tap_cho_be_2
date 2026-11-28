@@ -1,6 +1,6 @@
 # Góc học tập cho bé
 
-Trang học tập tĩnh gồm bốn hành tinh môn học. Mỗi môn có ba cấp độ và mỗi cấp độ có năm thử thách mẫu. Tiến độ được lưu trên trình duyệt đang sử dụng.
+Trang học tập tĩnh gồm bốn hành tinh môn học. Mỗi môn có các lớp từ 1 đến 12, mỗi lớp có hai thử thách mẫu. Tiến độ được lưu trên trình duyệt đang sử dụng.
 
 ## Chạy trên máy
 
@@ -16,7 +16,7 @@ Trang sử dụng các tệp tĩnh ở thư mục gốc. Sau khi đưa mã lên 
 
 ## Nội dung
 
-Tên môn, cấp độ và câu hỏi nằm trong `lessons.js`. Mỗi câu gồm đề bài, đáp án đúng, rồi hai phương án sai. Giao diện sẽ thay đổi vị trí đáp án đúng giữa các thử thách.
+Tên môn, lớp và câu hỏi nằm trong `lessons.js`. Mỗi câu gồm đề bài, đáp án đúng, rồi hai phương án sai. Giao diện sẽ thay đổi vị trí đáp án đúng giữa các thử thách.
 
 ## Chế độ làm bài và Bingo
 

@@ -222,7 +222,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .trail {
   position: relative;
-  min-height: max(780px, 53vw);
+  min-height: max(620px, calc(100svh - 35px));
   margin-top: -70px;
   overflow: hidden;
 }
@@ -247,11 +247,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 20px;
   background: none;
 }
-.checkpoint:nth-child(1) { --x: 67.5%; --y: 17%; }
-.checkpoint:nth-child(2) { --x: 35%; --y: 21%; }
-.checkpoint:nth-child(3) { --x: 42%; --y: 48%; }
-.checkpoint:nth-child(4) { --x: 67.8%; --y: 60%; }
-.checkpoint:nth-child(5) { --x: 49.7%; --y: 87%; }
+.checkpoint:nth-child(1) { --x: 67.5%; --y: 31%; }
+.checkpoint:nth-child(2) { --x: 35%; --y: 62%; }
 .checkpoint:hover .checkpoint-gem, .checkpoint:focus-visible .checkpoint-gem { filter: brightness(1.13); }
 
 .checkpoint-gem {
@@ -327,10 +324,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .map-heading h1 { min-width: 55vw; }
   .trail { margin-top: -22px; min-height: 680px; }
   .trail-line { width: 138%; max-width: none; margin-left: -19%; }
-  .checkpoint:nth-child(1) { --x: 73%; --y: 16%; }
-  .checkpoint:nth-child(2) { --x: 28%; --y: 22%; }
-  .checkpoint:nth-child(3) { --x: 37%; --y: 48%; }
-  .checkpoint:nth-child(4) { --x: 74%; --y: 60%; }
+  .checkpoint:nth-child(1) { --x: 73%; --y: 31%; }
+  .checkpoint:nth-child(2) { --x: 29%; --y: 62%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -559,4 +554,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .exercise { padding-inline: 13px 17px; }
   .exercise-planet { top: -27px; left: -9px; }
   .exercise-heading { margin-bottom: 25px; }
+}
+
+.grade-picker {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.grade-picker select {
+  min-height: 42px;
+  padding: 5px 9px;
+  border: 1px solid #dbb5f2;
+  border-radius: 8px;
+  background: #503080;
+  color: #fff;
+  font: inherit;
+}
+@media (max-width: 680px) {
+  .grade-picker { top: 68px; right: 3%; }
+  .galaxy:has(.grade-picker:not([hidden])) { padding-top: 75px; }
 }
