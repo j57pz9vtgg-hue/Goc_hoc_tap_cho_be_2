@@ -551,24 +551,59 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .timo-map {
   min-height: 100svh;
-  padding: clamp(16px, 4vw, 44px) max(4vw, calc((100vw - 1000px) / 2));
-  background: radial-gradient(ellipse at 80% 20%, #603b93, transparent 65%), #25194d;
+  background: #782509;
 }
-.timo-map h1 { margin: .75em 0 .55em; font-size: clamp(26px, 5vw, 48px); }
-.timo-status { min-height: 1.5em; }
-.timo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
-.timo-card {
-  display: grid;
-  gap: 4px;
-  padding: 14px 9px;
-  text-align: left;
-  border: 1px solid #dcb4fa;
-  border-radius: 12px;
-  background: #4d327f;
+.timo-toolbar {
+  background: linear-gradient(#662007e8, #782509);
 }
-.timo-card:hover:not(:disabled) { background: #6a459f; }
-.timo-card:disabled { opacity: .65; cursor: default; }
-.timo-card span { font-size: 13px; }
+.timo-toolbar .map-heading h1 { min-width: min(29vw, 520px); }
+.timo-status {
+  position: relative;
+  z-index: 3;
+  width: fit-content;
+  margin: 10px auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #351709;
+  text-align: center;
+}
+.timo-status:empty { display: none; }
+.timo-rounds > section {
+  position: relative;
+  background:
+    linear-gradient(#50120225, #50120248),
+    #9c330e url("./assets/trail.webp") center top / max(100%, 1640px) auto repeat-y;
+}
+.timo-rounds h2 {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: auto;
+  padding: 6px 20px;
+  border: 2px solid #ffcb68;
+  border-radius: 0 0 13px 13px;
+  background: #68301d;
+  font-size: clamp(14px, 2vw, 21px);
+}
+.timo-cards {
+  position: relative;
+  height: clamp(980px, 72vw, 1300px);
+  overflow: hidden;
+}
+.timo-card:nth-of-type(1) { --x: 72%; --y: 10%; }
+.timo-card:nth-of-type(2) { --x: 28%; --y: 14.5%; }
+.timo-card:nth-of-type(3) { --x: 42.5%; --y: 36.5%; }
+.timo-card:nth-of-type(4) { --x: 74.5%; --y: 43%; }
+.timo-card:nth-of-type(5) { --x: 28.5%; --y: 63.5%; }
+.timo-card:nth-of-type(6) { --x: 71.5%; --y: 71%; }
+.timo-card:nth-of-type(7) { --x: 48%; --y: 90%; }
+.timo-card:disabled, .timo-random:disabled { cursor: default; }
+.timo-random:disabled { opacity: .75; }
+@media (max-width: 640px) {
+  .timo-toolbar .map-heading h1 { min-width: 55vw; }
+  .timo-cards { height: 850px; }
+  .timo-cards .timo-card { width: clamp(111px, 32vw, 145px); }
+}
 .timo-exam {
   width: min(97vw, 1280px);
   max-height: 96dvh;

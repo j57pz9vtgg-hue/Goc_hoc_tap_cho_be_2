@@ -1,4 +1,5 @@
 const timo = document.querySelector(".timo-map");
+const timoRandom = timo.querySelector(".timo-random");
 const timoStatus = timo.querySelector(".timo-status");
 const timoExam = document.querySelector(".timo-exam");
 const timoTitle = timoExam.querySelector("h2");
@@ -28,14 +29,22 @@ async function renderTimo() {
       const heading = document.createElement("h2");
       heading.textContent = title;
       const cards = document.createElement("div");
+      cards.innerHTML = `<svg class="trail-line" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M770 -30 Q840 80 720 100 C580 126 300 53 280 145 S335 345 425 365 S770 340 745 430 S350 560 285 635 S720 640 715 710 Q710 810 480 900 T510 1040"/>
+      </svg>`;
       cards.className = "timo-cards";
       for (let number = 1; number <= 7; number++) {
         const index = roundIndex * 7 + number - 1;
         const button = document.createElement("button");
         button.type = "button";
         button.disabled = true;
-        button.className = "timo-card";
-        button.innerHTML = `<strong>Thử thách ${index + 1}</strong><span>Đề số ${number} · 25 câu</span>`;
+        button.className = "checkpoint timo-card";
+        button.dataset.index = String(index);
+        const challengeNumber = index + 1;
+        button.innerHTML = `<span class="completion" aria-hidden="true" hidden>✓</span>
+          <span class="checkpoint-gem" aria-hidden="true"><span class="checkpoint-stars">✦ ✦ ✦</span>${challengeNumber}</span>
+          <span class="checkpoint-label">Thử thách ${challengeNumber}</span>`;
+        if (isCompleted(timoCompletionKey(index))) markCheckpoint(button);
         button.addEventListener("click", () => openTimoExam(index));
         cards.append(button);
       }
@@ -55,11 +64,20 @@ async function renderTimo() {
     }
     timoPapers = papers;
     for (const button of rounds.querySelectorAll("button")) button.disabled = false;
+    timoRandom.disabled = false;
     timoStatus.textContent = "";
   } catch {
     if (!timoPapers) timoStatus.textContent = "14 bộ đề nội bộ có trong bản web Toán Timo lớp 2 tải về.";
   }
 }
+
+function timoCompletionKey(index) {
+  return `goc-hoc-tap:timo:lop-2:${index}`;
+}
+
+timoRandom.addEventListener("click", () => {
+  openTimoExam(Math.floor(Math.random() * timoPapers.length));
+});
 
 function openTimoExam(index) {
   clearInterval(timoClock);
@@ -167,6 +185,8 @@ function submitTimoExam(timedOut = false) {
   if (timoAttempt.submitted) return;
   clearInterval(timoClock);
   timoAttempt.submitted = true;
+  saveCompletion(timoCompletionKey(timoAttempt.index));
+  markCheckpoint(timo.querySelector(`.timo-card[data-index="${timoAttempt.index}"]`));
   timoSubmit.disabled = true;
   let correct = 0;
   let marked = 0;
