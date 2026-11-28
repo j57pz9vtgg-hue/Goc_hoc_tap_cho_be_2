@@ -159,41 +159,113 @@ function markCheckpoint(button) {
   button.setAttribute("aria-label", `Thử thách ${number}, đã hoàn thành`);
 }
 
+const modeScreen = dialog.querySelector(".mode-screen");
+const questionScreen = dialog.querySelector(".question-screen");
+const submitExercise = dialog.querySelector(".submit-exercise");
+const finishExercise = dialog.querySelector(".finish-exercise");
+const topics = {
+  english: ["Từ vựng và ngữ pháp", "Chú ý từ khóa, thời gian và ngữ cảnh trong câu."],
+  math: ["Tính toán và suy luận", "Đọc kỹ đề và kiểm tra lại phép tính."],
+  vietnamese: ["Từ và câu tiếng Việt", "Đọc cả câu rồi xét nghĩa của từ trong ngữ cảnh."],
+  science: ["Quan sát và khám phá", "Nghĩ về điều bạn có thể quan sát hoặc kiểm chứng."],
+};
+let challenge;
+let attempt;
+
+function exerciseMode() {
+  return dialog.querySelector('input[name="mode"]:checked').value;
+}
+
+function updateMode() {
+  const exam = exerciseMode() === "exam";
+  dialog.querySelector(".mode-details").textContent = exam
+    ? "1 câu hỏi · 1 điểm. Chọn một đáp án rồi nộp bài để xem kết quả."
+    : "1 câu hỏi. Bạn sẽ biết ngay kết quả và có thể thử lại.";
+}
+
 function openExercise(subject, level, index) {
+  challenge = { subject, level, index };
+  attempt = null;
+  dialog.dataset.subject = subject.id;
+  dialog.querySelector(".exercise-planet").src = `./assets/${subject.art}.webp`;
+  category.textContent = `${subject.title} · ${subject.levels[level]} · Thử thách ${index + 1}`;
+  exerciseTitle.textContent = "Chọn chế độ";
+  dialog.querySelector(".exercise-topic").textContent = topics[subject.id][0];
+  dialog.querySelector('input[value="exam"]').checked = true;
+  modeScreen.hidden = false;
+  questionScreen.hidden = true;
+  updateMode();
+  dialog.querySelector(".bingo-slot").append(document.querySelector(".bingo"));
+  dialog.showModal();
+  exerciseTitle.focus();
+}
+
+dialog.addEventListener("close", () => {
+  if (!dialog.open) document.querySelector(".bingo-home").append(document.querySelector(".bingo"));
+});
+
+function startExercise() {
+  const { subject, level, index } = challenge;
   const [prompt, correctAnswer, ...distractors] = lessons[subject.id][level][index];
   const choices = [...distractors];
   choices.splice((index + level) % 3, 0, correctAnswer);
-  const key = completionKey(subject, level, index);
+  const mode = exerciseMode();
+  attempt = { mode, correctAnswer, selected: null, submitted: false };
   question.lang = subject.id === "english" ? "en" : "vi";
   answers.lang = question.lang;
-  category.textContent = `${subject.title} · ${subject.levels[level]}`;
-  exerciseTitle.textContent = `Thử thách ${index + 1}`;
+  exerciseTitle.textContent = mode === "exam" ? "Thi thử" : "Luyện tập";
   question.textContent = prompt;
   feedback.textContent = "";
-  answers.replaceChildren();
-
-  for (const choice of choices) {
+  submitExercise.hidden = mode !== "exam";
+  submitExercise.disabled = true;
+  finishExercise.hidden = true;
+  modeScreen.hidden = true;
+  questionScreen.hidden = false;
+  answers.replaceChildren(...choices.map((choice) => {
     const option = document.createElement("button");
     option.type = "button";
     option.textContent = choice;
     option.setAttribute("aria-pressed", "false");
     option.addEventListener("click", () => {
-      const correct = choice === correctAnswer;
+      attempt.selected = option;
       for (const answer of answers.children) {
         answer.classList.remove("correct", "incorrect");
         answer.setAttribute("aria-pressed", String(answer === option));
       }
-      option.classList.add(correct ? "correct" : "incorrect");
-      feedback.textContent = correct ? "Chính xác! Bé đã hoàn thành thử thách." : "Bé thử chọn đáp án khác nhé!";
-      if (correct) {
-        saveCompletion(key);
-        markCheckpoint(checkpoints.children[index]);
-      }
+      if (mode === "practice") gradeExercise();
+      else submitExercise.disabled = false;
     });
-    answers.append(option);
-  }
-  dialog.showModal();
+    return option;
+  }));
+  exerciseTitle.focus();
 }
+
+function gradeExercise() {
+  const { subject, level, index } = challenge;
+  const correct = attempt.selected.textContent === attempt.correctAnswer;
+  attempt.selected.classList.add(correct ? "correct" : "incorrect");
+  if (attempt.mode === "exam") {
+    attempt.submitted = true;
+    for (const option of answers.children) option.disabled = true;
+    submitExercise.hidden = true;
+    finishExercise.hidden = false;
+    feedback.textContent = correct ? "Kết quả 1/1 điểm. Bạn đã hoàn thành thử thách!"
+      : `Kết quả 0/1 điểm. Đáp án đúng là ${attempt.correctAnswer}.`;
+    finishExercise.focus();
+  } else {
+    feedback.textContent = correct ? "Chính xác! Bạn đã hoàn thành thử thách." : "Bạn thử chọn đáp án khác nhé!";
+    finishExercise.hidden = !correct;
+  }
+  if (correct) {
+    saveCompletion(completionKey(subject, level, index));
+    markCheckpoint(checkpoints.children[index]);
+  }
+}
+
+dialog.querySelector(".modes").addEventListener("change", updateMode);
+dialog.querySelector(".start-exercise").addEventListener("click", startExercise);
+submitExercise.addEventListener("click", gradeExercise);
+finishExercise.addEventListener("click", () => dialog.close());
 
 randomButton.addEventListener("click", () => {
   const count = lessons[currentSubject.id][currentLevel].length;

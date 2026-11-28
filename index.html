@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <script src="./lessons.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./bingo.js" defer></script>
 </head>
 <body>
   <main aria-label="Góc học tập cho bé">
@@ -39,12 +40,62 @@
     </section>
   </main>
   <dialog class="exercise" aria-labelledby="exercise-title">
-    <form method="dialog"><button class="close" aria-label="Đóng bài luyện tập" autofocus>×</button></form>
-    <p class="exercise-category"></p>
-    <h2 id="exercise-title"></h2>
-    <p class="question"></p>
-    <div class="answers"></div>
-    <p class="feedback" role="status"></p>
+    <header class="exercise-heading">
+      <p class="exercise-category"></p>
+      <h2 id="exercise-title" tabindex="-1">Chọn chế độ</h2>
+    </header>
+    <div class="exercise-frame">
+      <img class="exercise-planet" alt="">
+      <form method="dialog"><button class="close" aria-label="Đóng thử thách">×</button></form>
+      <div class="mode-screen">
+        <fieldset class="modes">
+          <legend class="visually-hidden">Chế độ làm bài</legend>
+          <label><input type="radio" name="mode" value="exam" checked><span>Thi thử</span></label>
+          <label><input type="radio" name="mode" value="practice"><span>Luyện tập</span></label>
+        </fieldset>
+        <div class="exercise-panel">
+          <h3>Chi tiết</h3>
+          <div class="exercise-details">
+            <strong class="exercise-topic"></strong>
+            <p class="mode-details"></p>
+          </div>
+          <button class="exercise-action start-exercise" type="button">Bắt đầu</button>
+        </div>
+      </div>
+      <div class="exercise-panel question-screen" hidden>
+        <p class="question"></p>
+        <div class="answers"></div>
+        <p class="feedback" role="status"></p>
+        <button class="exercise-action submit-exercise" type="button" hidden disabled>Nộp bài</button>
+        <button class="exercise-action finish-exercise" type="button" hidden>Về bản đồ</button>
+      </div>
+    </div>
+    <div class="bingo-slot"></div>
   </dialog>
+  <div class="bingo-home">
+    <aside class="bingo" aria-label="Trợ lý học tập Bingo">
+      <div class="bingo-greeting">Xin chào, mình là Bingo. Mình sẽ đồng hành cùng bạn!</div>
+      <button class="bingo-toggle" type="button" aria-expanded="false" aria-controls="bingo-chat" aria-label="Mở trò chuyện với Bingo">
+        <img src="./assets/bingo.webp" alt="">
+      </button>
+      <section class="bingo-chat" id="bingo-chat" aria-labelledby="bingo-title" hidden>
+        <header><h2 id="bingo-title">Bingo</h2><button class="bingo-close" type="button" aria-label="Thu gọn Bingo">×</button></header>
+        <div class="bingo-log" role="log" aria-label="Cuộc trò chuyện">
+          <p>Chào bạn! Bạn muốn xin gợi ý hay hỏi cách học?</p>
+        </div>
+        <div class="bingo-prompts">
+          <button type="button">Cho mình gợi ý</button>
+          <button type="button">Cách học</button>
+        </div>
+        <button class="bingo-mic" type="button" aria-pressed="false">🎙 Nói với Bingo</button>
+        <p class="bingo-voice-status" role="status"></p>
+        <form class="bingo-form">
+          <label class="visually-hidden" for="bingo-message">Tin nhắn cho Bingo</label>
+          <input id="bingo-message" placeholder="Hỏi Bingo…" maxlength="200" required>
+          <button type="submit">Gửi</button>
+        </form>
+      </section>
+    </aside>
+  </div>
 </body>
 </html>
