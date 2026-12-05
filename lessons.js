@@ -3,6 +3,7 @@ const subjects = [
   { id: "math", title: "Toán", art: "study", subtitle: "Vương quốc con số" },
   { id: "english", title: "Tiếng Anh", art: "junior", subtitle: "Hành tinh ngôn ngữ" },
   { id: "vietnamese", title: "Tiếng Việt", art: "primary", subtitle: "Khám phá tiếng Việt" },
+  { id: "violympic", title: "Violympic", art: "violympic" },
   { id: "timo", title: "Toán Timo", art: "moon-2", grades: [2] },
 ];
 

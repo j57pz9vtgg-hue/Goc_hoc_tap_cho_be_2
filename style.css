@@ -848,3 +848,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .timo-exam-bar { grid-template-columns: 1fr auto; }
   .timo-meter { grid-column: 1 / -1; grid-row: 2; }
 }
+
+.violympic .planet-art {
+  aspect-ratio: 1;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse closest-side, black 91%, transparent 105%);
+}
+.map-empty {
+  width: fit-content;
+  margin: 4rem auto;
+  padding: .9rem 1.4rem;
+  border-radius: 1rem;
+  background: #492519;
+  color: white;
+}

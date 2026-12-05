@@ -88,7 +88,12 @@ function renderGalaxy(subject) {
       face.append(subtitle);
     }
     ribbon.append(face);
-    link.append(art, ribbon);
+    if (item.id === "violympic") {
+      art.alt = item.title;
+      link.append(art);
+    } else {
+      link.append(art, ribbon);
+    }
     return link;
   });
   planets.replaceChildren(...activeCards);
@@ -155,7 +160,11 @@ function renderMap(subject, grade) {
   mapTitle.textContent = `Lớp ${grades[grade]}`;
   mapSubtitle.textContent = subject.title;
   mapBack.href = `#${subject.id}`;
-  checkpoints.replaceChildren(...lessons[subject.id][grade].map((_, index) =>
+  const entries = lessons[subject.id]?.[grade] ?? [];
+  map.querySelector(".trail").hidden = !entries.length;
+  map.querySelector(".map-empty").hidden = Boolean(entries.length);
+  randomButton.disabled = !entries.length;
+  checkpoints.replaceChildren(...entries.map((_, index) =>
     createCheckpoint(index, completionKey(subject, grade, index), () => openExercise(subject, grade, index))
   ));
 }
