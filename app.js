@@ -26,8 +26,16 @@ let activeCards = [];
 let carouselKey = "subjects";
 
 function route(event) {
-  const [subjectId, gradeId] = location.hash.slice(1).split("/");
-  const subject = subjects.find((item) => item.id === subjectId);
+  const [subjectId, second, third] = location.hash.slice(1).split("/");
+  const parent = subjects.find((item) => item.id === subjectId);
+  const menu = document.querySelector(".violympic-menu");
+  const nested = parent?.id === "violympic";
+  const course = nested && [...menu.querySelectorAll("nav a")].find(link => link.hash === "#violympic/" + second);
+  const subject = course ? { id: course.hash.slice(1), title: course.getAttribute("aria-label") } : parent;
+  const gradeId = nested ? third : second;
+  const showMenu = nested && !course;
+  menu.hidden = !showMenu;
+  galaxyBack.href = course ? "#violympic" : "#";
   const subjectGrades = subject?.grades ?? grades;
   const grade = subjectGrades.findIndex((number) => gradeId === `lop-${number}`);
   if (dialog.open) dialog.close();
@@ -35,19 +43,19 @@ function route(event) {
   resetTimoNavigation();
   currentSubject = subject;
   currentGrade = grade;
-  if (subject) selected.set("subjects", subjects.indexOf(subject));
+  if (parent) selected.set("subjects", subjects.indexOf(parent));
   if (subject && grade >= 0) selected.set(subject.id, grade);
 
-  const showMap = Boolean(subject && grade >= 0);
-  galaxy.hidden = showMap;
+  const showMap = Boolean(subject && grade >= 0 && !showMenu);
+  galaxy.hidden = showMap || showMenu;
   const showTimo = showMap && subject.id === "timo";
   document.querySelector(".timo-map").hidden = !showTimo;
   map.hidden = !showMap || showTimo;
   if (showTimo) renderTimo();
   else if (showMap) renderMap(subject, grade);
-  else renderGalaxy(subject);
+  else if (!showMenu) renderGalaxy(subject);
   if (event) {
-    const target = showTimo ? document.querySelector("#timo-title") : showMap ? mapTitle : subject ? heading : activeCards[selected.get("subjects")];
+    const target = showMenu ? document.querySelector("#violympic-title") : showTimo ? document.querySelector("#timo-title") : showMap ? mapTitle : subject ? heading : activeCards[selected.get("subjects")];
     target.focus({ preventScroll: true });
   }
   window.scrollTo(0, 0);

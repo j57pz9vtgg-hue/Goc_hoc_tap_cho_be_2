@@ -862,3 +862,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: #492519;
   color: white;
 }
+
+.violympic-menu {
+  min-height: 100svh;
+  background: #1c1042;
+  color: white;
+  text-align: center;
+  padding: 1rem;
+}
+.violympic-menu > a { float: left; }
+.violympic-menu h1 { margin: .5rem 0 1rem; }
+.violympic-menu nav {
+  clear: both;
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  width: min(100%, 130svh, 1300px);
+  margin: auto;
+  aspect-ratio: 3 / 2;
+  background: url("./assets/violympic-subjects.webp") center / contain no-repeat;
+}
+.violympic-menu nav a:focus-visible,
+.violympic-menu nav a:hover { outline: 3px solid gold; outline-offset: -4px; border-radius: 14px; }
