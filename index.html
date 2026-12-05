@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: white; color: #183b41; font-family: "Nunito", system-ui, sans-serif; }
     header { padding: clamp(20px,4vw,42px); background: #f3faf7; border-bottom: 1px solid #cee2da; }
-    fieldset { max-width: 1000px; margin: auto; padding: 0; border: 0; display: grid; grid-template-columns: 1.2fr 1.3fr .65fr; gap: 16px; }
+    fieldset { max-width: 1000px; margin: auto; padding: 0; border: 0; display: grid; grid-template-columns: 1.2fr 1.3fr .6fr 1.1fr; gap: 16px; }
     legend { font-size: 1.55rem; font-weight: 750; margin-bottom: 20px; }
     label { display: grid; gap: 6px; font-weight: 650; min-width: 0; }
     select { width: 100%; min-height: 48px; font: inherit; color: #183b41; border: 1px solid #85afa2; border-radius: 10px; padding: 8px 12px; background: white; }
@@ -25,6 +25,7 @@
     </label>
     <label>Môn học<select id="subject" disabled><option value="">Chọn môn học</option></select></label>
     <label>Lớp<select id="grade" disabled><option value="">Chọn lớp</option></select></label>
+    <label>Bộ đề<select id="paper" disabled><option value="">Chọn bộ đề</option></select></label>
   </fieldset></header>
   <script>
     const subjects = {
@@ -36,9 +37,27 @@
     const grade = document.querySelector("#grade");
 
     for (let number = 1; number <= 5; number++) grade.add(new Option("Lớp " + number, String(number)));
+    const paper = document.querySelector("#paper");
+    const catalog = {
+      exams: {
+        "Toán TIMO": {
+          2: ["Vòng loại", "Vòng quốc gia"].flatMap(round =>
+            Array.from({length: 7}, (_, i) => round + " · Đề " + (i + 1)))
+        }
+      }
+    };
+    function changeGrade() {
+      const names = catalog[program.value]?.[subject.value]?.[grade.value] ?? [];
+      const prompt = grade.value && !names.length ? "Chưa có bộ đề" : "Chọn bộ đề";
+      paper.replaceChildren(new Option(prompt, ""));
+      for (const name of names) paper.add(new Option(name, name));
+      paper.disabled = !names.length;
+    }
+    grade.addEventListener("change", changeGrade);
     function resetGrade() {
       grade.value = "";
       grade.disabled = !subject.value;
+      changeGrade();
     }
     function changeProgram() {
       subject.replaceChildren(new Option("Chọn môn học", ""));
