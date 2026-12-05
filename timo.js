@@ -1,10 +1,6 @@
 const timo = document.querySelector(".timo-map");
 const timoRandom = timo.querySelector(".timo-random");
-const timoUnlock = document.querySelector(".timo-unlock");
-const timoUnlockForm = timoUnlock.querySelector(".timo-code-form");
-const timoCode = timoUnlockForm.querySelector("input");
-const timoUnlockSubmit = timoUnlockForm.querySelector("button");
-const timoUnlockStatus = timoUnlockForm.querySelector(".timo-unlock-status");
+const timoMapStatus = timo.querySelector(".timo-map-status");
 const timoExam = document.querySelector(".timo-exam");
 const timoTitle = timoExam.querySelector("h2");
 const timoQuestionTitle = timoExam.querySelector("#timo-question-title");
@@ -13,7 +9,7 @@ const timoAnswer = timoExam.querySelector(".timo-answer");
 const timoFields = timoExam.querySelector(".timo-fields");
 const timoResult = timoExam.querySelector(".timo-result");
 const timoFeedback = timoExam.querySelector(".timo-feedback");
-const timoKey = timoExam.querySelector(".timo-key");
+const timoReference = timoExam.querySelector(".timo-reference");
 const timoSubmit = timoExam.querySelector(".timo-submit");
 const timoPrev = timoExam.querySelector(".timo-prev");
 const timoNext = timoExam.querySelector(".timo-next");
@@ -24,9 +20,9 @@ const timoCount = timoExam.querySelector(".timo-count");
 
 let timoPapers;
 let timoImages;
-let timoPlainLoad;
-let timoEncryptedLoad;
-let timoUnlockIndex;
+let timoAccessKey;
+let timoLoad;
+let timoNavigation = 0;
 let timoAttempt;
 let stopTimoClock;
 
@@ -55,92 +51,62 @@ function renderTimo() {
   timoRandom.disabled = false;
 }
 
-function validTimoPapers(papers) {
-  return Array.isArray(papers) && papers.length === 14 &&
-    papers.every((paper) => Array.isArray(paper) && paper.length === 25);
+function validTimoPapers(papers, images) {
+  const hasText = (value) => typeof value === "string" && value.trim().length > 0;
+  const hasFigure = (name) => typeof name === "string" && /^figures\/[\w-]+\.webp$/.test(name) &&
+    (images === undefined || hasText(images[name]));
+  const validBlock = (block) => {
+    if (!block || typeof block !== "object") return false;
+    if (block.image !== undefined) return hasFigure(block.image) && hasText(block.alt);
+    if (block.table !== undefined) {
+      return Array.isArray(block.table) && block.table.length > 0 &&
+        block.table.every((row) => Array.isArray(row) && row.length > 0 && row.every((cell) => typeof cell === "string"));
+    }
+    return hasText(block.text);
+  };
+  return Array.isArray(papers) && papers.length === 14 && papers.every((paper, index) =>
+    Array.isArray(paper) && paper.length === 25 && paper.every((q, i) => {
+      if (!q || q.number !== i + 1 || !hasText(q.prompt) || !hasText(q.vi)) return false;
+      if (q.blocks !== undefined && !(Array.isArray(q.blocks) && q.blocks.every(validBlock))) return false;
+      if (q.referenceImage !== undefined && !hasFigure(q.referenceImage)) return false;
+      if (q.aliases !== undefined && !(Array.isArray(q.aliases) && q.aliases.every(hasText))) return false;
+      if (index < 7) {
+        return /^[ABCD]$/.test(q.answer) && Array.isArray(q.options) && q.options.length === 4 &&
+          q.options.every((option) => option && typeof option.text === "string" &&
+            (option.image === undefined ? hasText(option.text) : hasFigure(option.image)));
+      }
+      return q.answer === null ? hasText(q.referenceAnswer) || !!q.referenceImage : hasText(q.answer);
+    })
+  );
 }
 
-async function loadTimoServerData() {
-  try {
+async function loadTimoPapers() {
+  if (document.documentElement.hasAttribute("data-server-authenticated")) {
     const response = await fetch("./timo-data/exams.json");
-    if (!response.ok) return;
+    if (!response.ok) throw new Error("Missing private TIMO data");
     const papers = await response.json();
-    if (validTimoPapers(papers)) timoPapers = papers;
-  } catch {
-    // A private deployment can also use the encrypted package.
+    if (!validTimoPapers(papers)) throw new Error("Invalid TIMO data");
+    timoPapers = papers;
+    return;
   }
-}
-
-async function fetchTimoPackage() {
   const response = await fetch("./timo-lop-2.bin", { cache: "no-cache" });
-  if (!response.ok) throw new Error("Unavailable TIMO data");
-  return new Uint8Array(await response.arrayBuffer());
-}
-
-async function unlockTimoPackage(bytes, code) {
-  const encode = new TextEncoder();
-  const digest = await crypto.subtle.digest("SHA-256", encode.encode(code));
-  const key = await crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["decrypt"]);
+  if (!response.ok) throw new Error("Unavailable TIMO package");
+  const bytes = new Uint8Array(await response.arrayBuffer());
   const clear = await crypto.subtle.decrypt({
     name: "AES-GCM",
     iv: bytes.subarray(0, 12),
-    additionalData: encode.encode("goc-hoc-tap/timo-lop-2/v1"),
-  }, key, bytes.subarray(12));
-  return JSON.parse(new TextDecoder().decode(clear));
+    additionalData: new TextEncoder().encode("goc-hoc-tap/timo-lop-2/v1"),
+  }, timoAccessKey, bytes.subarray(12));
+  const { papers, images } = JSON.parse(new TextDecoder().decode(clear));
+  if (!images || typeof images !== "object" || !validTimoPapers(papers, images)) throw new Error("Invalid TIMO package");
+  timoPapers = papers;
+  timoImages = images;
 }
 
-timoUnlockForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const code = timoCode.value.trim();
-  if (!/^[A-Za-z0-9_-]{32}$/.test(code)) {
-    timoUnlockStatus.textContent = "Mã riêng chưa đúng. Hãy sao chép đủ 32 ký tự.";
-    return;
-  }
-  if (!globalThis.crypto?.subtle) {
-    timoUnlockStatus.textContent = "Hãy mở trang bằng link HTTPS để nhập mã riêng.";
-    return;
-  }
-  timoCode.disabled = true;
-  timoUnlockSubmit.disabled = true;
-  timoUnlockStatus.textContent = "Đang mở bộ đề…";
-  try {
-    let bytes;
-    try {
-      timoEncryptedLoad ??= fetchTimoPackage();
-      bytes = await timoEncryptedLoad;
-    } catch {
-      timoEncryptedLoad = undefined;
-      timoUnlockStatus.textContent = "Chưa tải được bộ đề. Bạn thử lại sau khi kiểm tra mạng.";
-      return;
-    }
-    let data;
-    try {
-      data = await unlockTimoPackage(bytes, code);
-    } catch {
-      timoUnlockStatus.textContent = "Mã riêng chưa đúng. Bạn hãy kiểm tra rồi thử lại.";
-      return;
-    }
-    if (!validTimoPapers(data.papers) || !data.images) {
-      timoUnlockStatus.textContent = "Gói đề không hợp lệ.";
-      return;
-    }
-    timoPapers = data.papers;
-    timoImages = data.images;
-    if (timoUnlock.open) {
-      timoUnlock.close();
-      showTimoChallenge(timoUnlockIndex);
-    }
-  } finally {
-    timoCode.disabled = false;
-    timoUnlockSubmit.disabled = false;
-    if (timoUnlock.open) {
-      timoCode.focus();
-      timoCode.select();
-    } else {
-      timoUnlockForm.reset();
-    }
-  }
-});
+function resetTimoNavigation() {
+  timoNavigation++;
+  timoMapStatus.textContent = "";
+}
 
 function timoAsset(name) {
   return timoImages ? `data:image/webp;base64,${timoImages[name]}` : `./timo-data/${name}`;
@@ -156,19 +122,23 @@ timoRandom.addEventListener("click", () => {
 });
 
 async function openTimoChallenge(index) {
-  if (!timoPapers && document.documentElement.hasAttribute("data-server-authenticated")) {
-    await (timoPlainLoad ??= loadTimoServerData());
+  const navigation = ++timoNavigation;
+  if (!timoPapers) {
+    timoMapStatus.textContent = "Đang mở bộ đề…";
+    const load = timoLoad ??= loadTimoPapers();
+    try {
+      await load;
+    } catch {
+      if (timoLoad === load) timoLoad = undefined;
+      if (navigation === timoNavigation) {
+        timoMapStatus.textContent = "Chưa mở được bộ đề. Bạn thử bấm lại thử thách.";
+      }
+      return;
+    }
   }
-  if (timo.hidden || dialog.open || timoExam.open || timoUnlock.open) return;
-  if (timoPapers) {
-    showTimoChallenge(index);
-  } else {
-    timoUnlockIndex = index;
-    timoUnlockStatus.textContent = "";
-    timoUnlockForm.reset();
-    timoUnlock.showModal();
-    timoCode.focus();
-  }
+  if (navigation !== timoNavigation || timo.hidden || dialog.open || timoExam.open) return;
+  timoMapStatus.textContent = "";
+  showTimoChallenge(index);
 }
 
 function showTimoChallenge(index) {
@@ -192,14 +162,11 @@ function openTimoExam(index, mode, minutes) {
   stopTimoClock?.();
   const qualifying = index < 7;
   timoAttempt = {
-    index, qualifying, mode, questions: timoPapers[index], answers: Array(25).fill(""),
+    index, mode, questions: timoPapers[index], answers: Array(25).fill(""),
     active: 0, submitted: false,
   };
   timoTitle.textContent = `Thử thách ${index + 1} · ${qualifying ? "Vòng loại" : "Vòng quốc gia"} · Đề ${index % 7 + 1}`;
   timoResult.textContent = "";
-  timoKey.hidden = true;
-  timoKey.open = false;
-  timoKey.querySelector("img").removeAttribute("src");
   timoSubmit.disabled = false;
   timoFields.replaceChildren(...timoAttempt.questions.map((question, position) => {
     const button = document.createElement("button");
@@ -222,6 +189,12 @@ function normalizeTimo(value) {
   return value.trim().normalize("NFKC").toLowerCase().replace(/,/g, ".").replace(/−/g, "-");
 }
 
+function matchesTimoAnswer(question, value) {
+  const response = normalizeTimo(value);
+  return question.answer !== null && [question.answer, ...(question.aliases ?? [])]
+    .some((answer) => normalizeTimo(answer) === response);
+}
+
 function updateTimoProgress() {
   const count = timoAttempt.answers.filter((answer) => answer.trim()).length;
   timoProgress.value = count;
@@ -234,22 +207,66 @@ function updateTimoProgress() {
   }
 }
 
+function timoFigure(name, alt) {
+  const image = document.createElement("img");
+  image.src = timoAsset(name);
+  image.alt = alt;
+  return image;
+}
+
+function renderTimoBlock(block, questionNumber) {
+  if (block.image) return timoFigure(block.image, block.alt);
+  if (block.table) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "timo-table-scroll";
+    const table = document.createElement("table");
+    if (block.caption) table.createCaption().textContent = block.caption;
+    else table.setAttribute("aria-label", `Bảng dữ liệu câu ${questionNumber}`);
+    const body = table.createTBody();
+    for (const cells of block.table) {
+      const row = body.insertRow();
+      for (const value of cells) row.insertCell().textContent = value;
+    }
+    wrapper.append(table);
+    return wrapper;
+  }
+  const paragraph = document.createElement("p");
+  paragraph.textContent = block.text;
+  return paragraph;
+}
+
 function showTimoQuestion(position, focus = false) {
   timoAttempt.active = position;
   const question = timoAttempt.questions[position];
   timoQuestionTitle.textContent = `Câu ${question.number} / 25`;
-  timoQuestion.replaceChildren(...question.images.map((name, index) => {
-    const image = document.createElement("img");
-    image.src = timoAsset(name);
-    image.alt = index ? "Phần tiếp theo của câu hỏi" : question.text;
-    return image;
-  }));
+  const prompt = document.createElement("p");
+  prompt.className = "timo-prompt";
+  prompt.lang = "en";
+  prompt.textContent = question.prompt;
+  const translation = document.createElement("p");
+  translation.className = "timo-translation";
+  translation.lang = "vi";
+  translation.textContent = question.vi;
+  timoQuestion.replaceChildren(prompt, translation,
+    ...(question.blocks ?? []).map((block) => renderTimoBlock(block, question.number)));
   const selected = timoAttempt.answers[position];
-  if (timoAttempt.qualifying) {
-    timoAnswer.replaceChildren(...["A", "B", "C", "D"].map((letter) => {
+  timoAnswer.classList.toggle("timo-options", Boolean(question.options));
+  if (question.options) {
+    timoAnswer.replaceChildren(...question.options.map((option, index) => {
+      const letter = "ABCD"[index];
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = letter;
+      const marker = document.createElement("span");
+      marker.className = "timo-option-letter";
+      marker.textContent = letter;
+      const value = document.createElement("span");
+      value.className = "timo-option-value";
+      value.textContent = option.text;
+      if (option.image) {
+        const alt = option.alt ?? (option.text ? "" : `Hình phương án ${letter}`);
+        value.append(timoFigure(option.image, alt));
+      }
+      button.append(marker, " ", value);
       button.setAttribute("aria-pressed", String(letter === selected));
       button.disabled = timoAttempt.submitted;
       button.addEventListener("click", () => {
@@ -281,6 +298,14 @@ function showTimoQuestion(position, focus = false) {
   }
   timoCheck.hidden = timoAttempt.mode !== "practice" || timoAttempt.submitted;
   timoFeedback.textContent = getTimoFeedback(question, selected);
+  timoReference.replaceChildren();
+  timoReference.hidden = !(timoAttempt.submitted && question.answer === null);
+  if (!timoReference.hidden) {
+    if (question.referenceAnswer) timoReference.textContent = question.referenceAnswer;
+    if (question.referenceImage) {
+      timoReference.append(timoFigure(question.referenceImage, question.referenceAlt ?? `Hình đáp án câu ${question.number}`));
+    }
+  }
   timoPrev.disabled = position === 0;
   timoNext.disabled = position === 24;
   updateTimoProgress();
@@ -289,8 +314,8 @@ function showTimoQuestion(position, focus = false) {
 
 function getTimoFeedback(question, selected) {
   if (!timoAttempt.submitted) return "";
-  if (question.answer === null) return "Câu này cần đối chiếu với đáp án.";
-  return normalizeTimo(selected) === normalizeTimo(question.answer)
+  if (question.answer === null) return "Đáp án để đối chiếu";
+  return matchesTimoAnswer(question, selected)
     ? "Đúng!"
     : `Đáp án: ${question.answer}`;
 }
@@ -312,28 +337,24 @@ function submitTimoExam(timedOut = false) {
       number.dataset.result = "review";
     } else {
       marked++;
-      const matches = normalizeTimo(timoAttempt.answers[index]) === normalizeTimo(question.answer);
+      const matches = matchesTimoAnswer(question, timoAttempt.answers[index]);
       number.dataset.result = matches ? "correct" : "incorrect";
       if (matches) correct++;
     }
   });
   const review = 25 - marked;
   timoResult.textContent = `${timedOut ? "Hết giờ. " : ""}Đúng ${correct}/${marked} câu chấm tự động.${review ? ` ${review} câu cần đối chiếu.` : ""}`;
-  if (review) {
-    timoKey.querySelector("img").src = timoAsset(`${timoAttempt.index + 1}/answer-key.webp`);
-    timoKey.hidden = false;
-  }
   showTimoQuestion(timoAttempt.active);
 }
 
 timoCheck.addEventListener("click", () => {
   const { active, questions, answers } = timoAttempt;
-  const { answer } = questions[active];
-  if (answer === null) {
+  const question = questions[active];
+  if (question.answer === null) {
     timoFeedback.textContent = "Câu này cần đối chiếu đáp án sau khi nộp bài.";
     return;
   }
-  timoFeedback.textContent = normalizeTimo(answers[active]) === normalizeTimo(answer)
+  timoFeedback.textContent = matchesTimoAnswer(question, answers[active])
     ? "Đúng!"
     : "Chưa đúng. Bạn có thể thử lại.";
 });

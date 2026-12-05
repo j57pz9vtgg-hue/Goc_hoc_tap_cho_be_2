@@ -34,10 +34,10 @@ const timoData = await readdir(timoRoot, { withFileTypes: true }).catch((error) 
 });
 for (const entry of timoData) {
   if (entry.isFile() && entry.name === "exams.json") publicFiles.push("timo-data/exams.json");
-  if (!entry.isDirectory() || !/^(?:[1-9]|1[0-4])$/.test(entry.name)) continue;
-  for (const image of await readdir(new URL(`${entry.name}/`, timoRoot), { withFileTypes: true })) {
-    if (image.isFile() && /^(?:\d+(?:-continued)?|answer-key)\.webp$/.test(image.name)) {
-      publicFiles.push(`timo-data/${entry.name}/${image.name}`);
+  if (!entry.isDirectory() || entry.name !== "figures") continue;
+  for (const image of await readdir(new URL("figures/", timoRoot), { withFileTypes: true })) {
+    if (image.isFile() && /^[a-zA-Z0-9_-]+\.webp$/.test(image.name)) {
+      publicFiles.push(`timo-data/figures/${image.name}`);
     }
   }
 }

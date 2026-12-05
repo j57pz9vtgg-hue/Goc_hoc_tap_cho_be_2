@@ -32,7 +32,7 @@ function route(event) {
   const grade = subjectGrades.findIndex((number) => gradeId === `lop-${number}`);
   if (dialog.open) dialog.close();
   if (timoExam.open) timoExam.close();
-  if (timoUnlock.open) timoUnlock.close();
+  resetTimoNavigation();
   currentSubject = subject;
   currentGrade = grade;
   if (subject) selected.set("subjects", subjects.indexOf(subject));

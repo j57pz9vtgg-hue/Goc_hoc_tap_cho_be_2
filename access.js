@@ -1,43 +1,59 @@
 const gate = document.querySelector(".access-gate");
 const accessForm = gate.querySelector("form");
 const accessInput = gate.querySelector("input");
+const accessSubmit = accessForm.querySelector("button");
 const accessError = gate.querySelector(".access-error");
-const accessKey = "goc-hoc-tap:access-v1";
-const demoCode = "HocVui-4827";
+// This verifier uses a different input from the key that decrypts the TIMO package.
+const accessHash = "c6f078ca4078e280ad7792c6cac432ef688add1da13559c3dfa479e0f0477411";
 
 function unlockSite() {
   gate.hidden = true;
   document.querySelector("main").hidden = false;
+  const selector = !timo.hidden ? "#timo-title" :
+    !document.querySelector(".map").hidden ? "#map-title" : '[data-position="center"]';
+  document.querySelector(selector)?.focus({ preventScroll: true });
 }
 
-if (document.documentElement.hasAttribute("data-server-authenticated")) {
-  unlockSite();
-} else {
-  try {
-    if (sessionStorage.getItem(accessKey) === "open") unlockSite();
-  } catch {
-    // Opening the site still works if session storage is unavailable.
-  }
+function rejectAccess() {
+  accessError.textContent = "Mã vào web chưa đúng. Bạn hãy kiểm tra rồi thử lại.";
+  accessInput.setAttribute("aria-invalid", "true");
+  accessInput.select();
 }
 
-accessForm.addEventListener("submit", (event) => {
+if (document.documentElement.hasAttribute("data-server-authenticated")) unlockSite();
+
+accessForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (accessInput.value !== demoCode) {
-    accessError.textContent = "Mật khẩu chưa đúng. Bạn thử lại nhé.";
-    accessInput.setAttribute("aria-invalid", "true");
-    accessInput.select();
+  if (accessSubmit.disabled) return;
+  const code = accessInput.value.trim();
+  if (!/^[A-Za-z0-9_-]{32}$/.test(code)) {
+    rejectAccess();
     return;
   }
-
-  try {
-    sessionStorage.setItem(accessKey, "open");
-  } catch {
-    // The site is unlocked for this visit.
+  if (!globalThis.crypto?.subtle) {
+    accessError.textContent = "Hãy mở đường dẫn HTTPS để nhập mã vào web.";
+    return;
   }
-  accessInput.value = "";
-  unlockSite();
-  const selector = document.querySelector(".map").hidden ? '[data-position="center"]' : "#map-title";
-  document.querySelector(selector)?.focus({ preventScroll: true });
+  accessSubmit.disabled = true;
+  accessInput.readOnly = true;
+  try {
+    const encode = new TextEncoder();
+    const verification = await crypto.subtle.digest("SHA-256", encode.encode("goc-hoc-tap/access/v2:" + code));
+    const hex = Array.from(new Uint8Array(verification), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    if (hex !== accessHash) {
+      rejectAccess();
+      return;
+    }
+    const secret = await crypto.subtle.digest("SHA-256", encode.encode(code));
+    timoAccessKey = await crypto.subtle.importKey("raw", secret, "AES-GCM", false, ["decrypt"]);
+    accessInput.value = "";
+    unlockSite();
+  } catch {
+    accessError.textContent = "Chưa mở được trang. Bạn thử tải lại rồi nhập mã.";
+  } finally {
+    accessSubmit.disabled = false;
+    accessInput.readOnly = false;
+  }
 });
 
 accessInput.addEventListener("input", () => {

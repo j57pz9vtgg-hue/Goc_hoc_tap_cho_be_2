@@ -662,31 +662,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .timo-cards { height: 850px; }
   .timo-cards .timo-card { width: clamp(111px, 32vw, 145px); }
 }
-.timo-unlock {
-  width: min(92vw, 460px);
-  max-height: 94dvh;
-  padding: clamp(16px, 4vw, 26px);
-  border: 3px solid #f7bf68;
-  border-radius: 16px 24px;
-  color: #fff9ec;
-  background: radial-gradient(ellipse at 72% 0%, #9d3629, transparent 70%), #531e1d;
-}
-.timo-unlock::backdrop { background: #351015c4; backdrop-filter: blur(6px); }
-.timo-unlock h2 { margin: 15px 0; font-size: clamp(20px, 5vw, 30px); }
-.timo-code-form { display: grid; gap: 9px; }
-.timo-code-form label { font-weight: 760; }
-.timo-code-form input {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
+.timo-map-status {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  margin: 0;
+  padding: 9px 15px;
+  transform: translateX(-50%);
+  color: #fff6dd;
+  background: #4e2419;
   border: 1px solid #f7bf68;
-  border-radius: 9px;
-  background: #fff8ee;
-  color: #2c1d1a;
-  font: inherit;
+  border-radius: 10px;
+  text-align: center;
+  pointer-events: none;
 }
-.timo-code-form .game-button { justify-self: start; margin-top: 5px; }
-.timo-unlock-status { min-height: 1.4em; margin: 5px 0 0; color: #ffe3a8; }
+.timo-map-status:empty { display: none; }
 .timo-exam {
   width: min(97vw, 1280px);
   max-height: 96dvh;
@@ -717,26 +710,82 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .timo-count { font-size: 13px; font-weight: 650; }
 .timo-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 225px); gap: 16px; }
 .timo-sheet {
-  padding: clamp(10px, 3vw, 24px);
+  min-width: 0;
+  padding: clamp(14px, 3vw, 26px);
   border: 3px solid #edb96b;
   border-radius: 17px;
   background: #fff8ee;
   color: #2c1d1a;
 }
-.timo-sheet h3 { margin: 0 0 12px; color: #72202c; }
-.timo-question { display: grid; gap: 6px; }
-.timo-question img { display: block; width: 100%; height: auto; border: 1px solid #ead8c8; border-radius: 8px; }
-.timo-answer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.timo-answer button {
-  min-width: 52px;
-  min-height: 44px;
-  border: 1px solid #b47c68;
-  border-radius: 9px;
-  background: #fff1e7;
-  color: #441e22;
-  font-weight: 850;
+.timo-sheet h3 { margin: 0 0 12px; color: #72202c; font-size: 1rem; }
+.timo-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #e4cbb4;
+  border-radius: 12px;
+  background: #fffdf9;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
 }
-.timo-answer button[aria-pressed="true"] { background: #8f2440; color: #fff; }
+.timo-question p, .timo-reference { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.timo-prompt { color: #321d24; font-weight: 700; }
+.timo-translation { color: #5c4741; }
+.timo-question img, .timo-reference img {
+  display: block;
+  justify-self: center;
+  max-width: 100%;
+  height: auto;
+}
+.timo-table-scroll { max-width: 100%; overflow-x: auto; }
+.timo-question table { margin: 0 auto; border-collapse: collapse; text-align: center; }
+.timo-question td {
+  padding: .3em .65em;
+  border: 1px solid #bd9a81;
+  background: #fff;
+  white-space: pre-line;
+}
+.timo-answer { margin-top: 16px; }
+.timo-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 10px;
+}
+.timo-answer button {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  min-width: 0;
+  min-height: 50px;
+  padding: .55em .75em;
+  border: 1px solid #b47c68;
+  border-radius: 12px;
+  background: #fffcf6;
+  color: #441e22;
+  font-weight: 650;
+  text-align: start;
+}
+.timo-option-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: #fbe2cc;
+  color: #703046;
+  font-weight: 800;
+}
+.timo-option-value { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.timo-option-value img { display: block; max-width: 100%; height: auto; }
+.timo-options button:enabled:hover { border-color: #8f2440; }
+.timo-answer button[aria-pressed="true"] {
+  border-color: #741a32;
+  background: #8f2440;
+  color: #fff;
+}
+.timo-answer button[aria-pressed="true"] .timo-option-letter { background: #fff1dd; }
 .timo-answer label { display: grid; gap: 6px; width: min(100%, 420px); font-weight: 750; }
 .timo-answer input {
   width: 100%;
@@ -751,6 +800,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .timo-sheet :is(button, input):focus-visible { outline: 3px solid #872443; outline-offset: 3px; }
 .timo-feedback { margin: 10px 0 0; font-weight: 750; }
 .timo-feedback:empty { display: none; }
+.timo-reference {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px;
+  border-inline-start: 4px solid #d99d46;
+  background: #fff1d9;
+}
 .timo-pager { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .timo-pager button, .timo-close, .timo-submit, .timo-check {
   min-height: 42px;
@@ -785,12 +842,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .timo-fields [data-result="correct"] { background: #216044; }
 .timo-fields [data-result="incorrect"] { background: #83334e; }
 .timo-fields [data-result="review"] { background: #74541a; }
-.timo-key { color: #ffe69b; }
-.timo-key summary { cursor: pointer; }
-.timo-key img { display: block; width: 100%; margin-top: 8px; background: #fff; }
 .timo-result:empty { display: none; }
 @media (max-width: 640px) {
-  .timo-workspace { grid-template-columns: 1fr; }
+  .timo-workspace { grid-template-columns: minmax(0, 1fr); }
   .timo-exam-bar { grid-template-columns: 1fr auto; }
   .timo-meter { grid-column: 1 / -1; grid-row: 2; }
 }

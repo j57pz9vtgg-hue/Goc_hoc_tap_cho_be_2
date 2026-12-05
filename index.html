@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211b67">
   <title>Góc học tập cho bé</title>
-  <link rel="stylesheet" href="./style.css?v=timo-lock-1">
+  <link rel="stylesheet" href="./style.css?v=native-timo-1">
   <script src="./lessons.js?v=timo-4" defer></script>
-  <script src="./timo.js?v=timo-lock-1" defer></script>
-  <script src="./app.js?v=timo-lock-1" defer></script>
-  <script src="./access.js" defer></script>
+  <script src="./timo.js?v=native-timo-1" defer></script>
+  <script src="./app.js?v=single-access-1" defer></script>
+  <script src="./access.js?v=single-access-1" defer></script>
 </head>
 <body>
   <section class="access-gate" aria-labelledby="access-title">
     <form class="access-form">
       <h1 id="access-title">Góc học tập cho bé</h1>
       <label for="access-code">Mật khẩu mở web</label>
-      <input id="access-code" type="password" required autocomplete="current-password">
+      <input id="access-code" type="password" required autocomplete="current-password" spellcheck="false" autocapitalize="off">
       <button type="submit">Vào góc học tập</button>
       <p class="access-error" role="status"></p>
     </form>
@@ -55,19 +55,10 @@
         <div class="map-heading"><h1 id="timo-title" tabindex="-1">Lớp 2</h1></div>
         <button class="game-button random-lesson timo-random" type="button" disabled>Ngẫu nhiên <span aria-hidden="true">⚄</span></button>
       </header>
+      <p class="timo-map-status" role="status"></p>
       <div class="timo-rounds"></div>
     </section>
   </main>
-  <dialog class="timo-unlock" aria-labelledby="timo-unlock-title">
-    <form method="dialog"><button type="submit" class="timo-close">← Về bản đồ</button></form>
-    <h2 id="timo-unlock-title">Mở bộ đề Toán Timo</h2>
-    <form class="timo-code-form">
-      <label for="timo-code">Mã riêng Toán Timo</label>
-      <input id="timo-code" type="password" required spellcheck="false" autocapitalize="off" autocomplete="off">
-      <button class="game-button" type="submit">Mở bộ đề</button>
-      <p class="timo-unlock-status" role="status"></p>
-    </form>
-  </dialog>
   <dialog class="timo-exam" aria-labelledby="timo-exam-title">
     <header class="timo-exam-bar">
       <form method="dialog"><button class="timo-close">← Về bản đồ</button></form>
@@ -82,9 +73,10 @@
       <article class="timo-sheet" aria-labelledby="timo-question-title">
         <h3 id="timo-question-title" tabindex="-1"></h3>
         <div class="timo-question"></div>
-        <div class="timo-answer"></div>
+        <div class="timo-answer" role="group" aria-labelledby="timo-question-title"></div>
         <button class="timo-check" type="button" hidden>Kiểm tra câu này</button>
         <p class="timo-feedback" role="status"></p>
+        <div class="timo-reference" hidden></div>
         <nav class="timo-pager" aria-label="Chuyển câu">
           <button class="timo-prev" type="button">← Câu trước</button>
           <button class="timo-next" type="button">Câu tiếp theo →</button>
@@ -95,7 +87,6 @@
         <div class="timo-fields"></div>
         <button class="timo-submit" type="button">Nộp bài</button>
         <p class="timo-result" role="status"></p>
-        <details class="timo-key" hidden><summary>Đối chiếu đáp án</summary><img alt="Bảng đáp án của đề này" loading="lazy"></details>
       </aside>
     </div>
     <div class="challenge-countdown" role="status" aria-atomic="true" hidden></div>

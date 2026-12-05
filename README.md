@@ -28,12 +28,12 @@ Tên môn, lớp và câu hỏi nằm trong `lessons.js`. Mỗi câu gồm đề
 
 ## Mã mở trang trên GitHub Pages
 
-Màn hình nhập mã trên GitHub Pages chỉ là khóa giao diện. Mã kiểm tra nằm trong `access.js`, tệp được trình duyệt tải công khai. Dùng máy chủ riêng tư ở trên nếu cần bảo vệ nội dung.
+Nhập mã 32 ký tự một lần khi mở GitHub Pages. Trang dùng mã đó để giải mã bộ đề Toán Timo khi bạn bấm thử thách. Mã không được lưu trong Git hoặc bộ nhớ lưu trữ của trình duyệt. Tải lại trang hoặc mở tab mới sẽ cần nhập lại mã. Nội dung tĩnh ngoài bộ đề mã hóa vẫn có thể được đọc từ kho công khai.
 
 ## Toán Timo lớp 2
 
-Mở **Toán Timo → Lớp 2**, rồi chọn một trong 14 thử thách. Mỗi bộ đề có 25 câu. Vòng loại dùng lựa chọn A–D trong 60 phút và Vòng quốc gia dùng ô điền đáp án trong 90 phút. Các câu hình vẽ hoặc biểu thức phức tạp cần đối chiếu thủ công sau khi nộp.
+Mở **Toán Timo → Lớp 2**, rồi chọn một trong 14 thử thách. Mỗi bộ đề có 25 câu. Vòng loại dùng lựa chọn A–D trong 60 phút và Vòng quốc gia dùng ô điền đáp án trong 90 phút. Câu hỏi hiển thị bằng tiếng Anh và tiếng Việt. Học sinh chọn trực tiếp phương án hoặc điền câu trả lời. Các câu cần hình minh họa hiển thị hình cùng đề bài. Với 10 câu cần tự đối chiếu, đáp án mẫu xuất hiện ở từng câu sau khi nộp.
 
-Trên GitHub Pages, bộ đề được phục vụ trong gói mã hóa `timo-lop-2.bin`. Khi bấm thử thách lần đầu, nhập mã riêng trong hộp thoại **Mở bộ đề Toán Timo**. Bộ đề được giải mã trong bộ nhớ của tab trình duyệt. Tải lại trang hoặc mở tab mới sẽ cần nhập lại mã.
+Trên GitHub Pages, bộ đề mã hóa `timo-lop-2.bin` được tải và giải mã trong bộ nhớ tab khi mở thử thách đầu tiên. Những thử thách tiếp theo trong tab dùng lại bộ đề đã mở.
 
-Dữ liệu rõ nằm trong `timo-data/` và được Git bỏ qua. Máy chủ riêng tư đọc thẳng dữ liệu từ thư mục này nếu có. Để tạo lại gói mã hóa, chạy `node scripts/build-timo-protected.mjs /duong-dan/den/tep-ma-rieng.txt` với tệp chứa mã riêng 32 ký tự được sinh từ 24 byte ngẫu nhiên. Giữ tệp mã riêng ở ngoài kho mã.
+Dữ liệu rõ nằm trong `timo-data/` và được Git bỏ qua. Cài thư mục này để máy chủ riêng tư phục vụ bộ đề sau khi đăng nhập máy chủ. Để tạo lại gói mã hóa và cập nhật giá trị dùng để kiểm tra mã vào web, chạy `node scripts/build-timo-protected.mjs /duong-dan/den/tep-ma-rieng.txt` với tệp chứa mã riêng 32 ký tự được sinh từ 24 byte ngẫu nhiên. Giữ tệp mã riêng ở ngoài kho mã.
